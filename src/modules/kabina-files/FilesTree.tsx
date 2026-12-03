@@ -1,4 +1,5 @@
-import type { MouseEvent } from 'react';
+import { useRef } from 'react';
+import type { DragEvent, MouseEvent, PointerEvent } from 'react';
 
 import { ChevronGlyph, FileTypeGlyph, FolderGlyph, LockGlyph } from '@/modules/kabina-files/FilesIcons';
 import { formatBytes, formatCount, formatModified, isSecretFile, isWithin, treeIconOf } from '@/modules/kabina-files/utils/fileKinds';
@@ -33,8 +34,11 @@ type FilesTreeProps = {
   isSelecting: boolean;
   /** Ticks or unticks a row (a click in «Выбрать», or Ctrl/⌘-click anywhere). */
   onCheck: (entry: KabinaFileEntry) => void;
-  /** Right-click (a long press on Android): the row's menu at the pointer. */
+  /** Right-click, or a long press on a touch screen (iPhone Safari has no contextmenu): the row's menu. */
   onContextMenu: (entry: KabinaFileEntry, x: number, y: number) => void;
+  /** Files dragged from the computer over a folder row: that folder (null — off any folder). */
+  dropFolder: string | null;
+  onDragOverFolder: (folderPath: string | null) => void;
   onLoadMore: (folderPath: string) => void;
   onRetry: (folderPath: string) => void;
 };
@@ -107,8 +111,18 @@ function padFor(depth: number): number {
  * folders one page (200) at a time, «показано 200 из N · показать ещё»,
  * git marks, hidden files muted, secrets with a lock.
  */
+/** How long a finger rests on a row before its menu opens (ms). */
+const LONG_PRESS_MS = 500;
+
 export default function FilesTree(props: FilesTreeProps) {
   const { rows, objectCount } = buildRows(props);
+  // Long press on touch: the timer, where the finger went down, and whether the menu opened (the click after it is eaten).
+  const pressRef = useRef<{ timer: number | null; x: number; y: number; opened: boolean }>({ timer: null, x: 0, y: 0, opened: false });
+  const cancelPress = () => {
+    if (pressRef.current.timer !== null) window.clearTimeout(pressRef.current.timer);
+    pressRef.current.timer = null;
+  };
+  const hasFiles = (event: DragEvent) => Array.from(event.dataTransfer?.types ?? []).includes('Files');
   const rootFolder = props.folders[props.rootPath];
   const filterText = props.filter.trim();
 
@@ -176,6 +190,12 @@ export default function FilesTree(props: FilesTreeProps) {
           const tick = props.isSelecting ? <CheckBox checked={isChecked} /> : null;
           // Ctrl/⌘-click ticks without «Выбрать»; in «Выбрать» every click ticks.
           const onRowClick = (event: MouseEvent<HTMLButtonElement>, open: () => void) => {
+            if (pressRef.current.opened) {
+              // The finger was lifted after a long press opened the menu: not a tap.
+              pressRef.current.opened = false;
+              event.preventDefault();
+              return;
+            }
             if (props.isSelecting || event.ctrlKey || event.metaKey) {
               event.preventDefault();
               props.onCheck(entry);
@@ -185,7 +205,39 @@ export default function FilesTree(props: FilesTreeProps) {
           };
           const onRowMenu = (event: MouseEvent<HTMLButtonElement>) => {
             event.preventDefault();
+            cancelPress();
             props.onContextMenu(entry, event.clientX, event.clientY);
+          };
+          const press = {
+            onPointerDown: (event: PointerEvent<HTMLButtonElement>) => {
+              if (event.pointerType !== 'touch') return;
+              cancelPress();
+              pressRef.current = { timer: null, x: event.clientX, y: event.clientY, opened: false };
+              pressRef.current.timer = window.setTimeout(() => {
+                pressRef.current.timer = null;
+                pressRef.current.opened = true;
+                props.onContextMenu(entry, pressRef.current.x, pressRef.current.y);
+              }, LONG_PRESS_MS);
+            },
+            onPointerMove: (event: PointerEvent<HTMLButtonElement>) => {
+              // A scroll is not a press.
+              if (Math.abs(event.clientX - pressRef.current.x) > 10 || Math.abs(event.clientY - pressRef.current.y) > 10) cancelPress();
+            },
+            onPointerUp: cancelPress,
+            onPointerCancel: cancelPress,
+          };
+          // Files from the computer dropped on a folder go into it (the screen's drop handler reads `dropFolder`).
+          const drop = entry.type === 'directory' ? {
+            onDragOver: (event: DragEvent<HTMLButtonElement>) => {
+              if (hasFiles(event) && props.dropFolder !== entry.path) props.onDragOverFolder(entry.path);
+            },
+            onDragLeave: (event: DragEvent<HTMLButtonElement>) => {
+              if (hasFiles(event) && !event.currentTarget.contains(event.relatedTarget as Node | null)) props.onDragOverFolder(null);
+            },
+          } : {
+            onDragOver: (event: DragEvent<HTMLButtonElement>) => {
+              if (hasFiles(event) && props.dropFolder !== null) props.onDragOverFolder(null);
+            },
           };
 
           if (entry.type === 'directory') {
@@ -201,9 +253,12 @@ export default function FilesTree(props: FilesTreeProps) {
                 data-path={entry.path}
                 data-muted={isMuted ? '' : undefined}
                 data-checked={isChecked ? '' : undefined}
+                data-drop={props.dropFolder === entry.path ? '' : undefined}
                 style={{ paddingLeft: padFor(depth) }}
                 onClick={(event) => onRowClick(event, () => props.onToggleFolder(entry))}
                 onContextMenu={onRowMenu}
+                {...press}
+                {...drop}
               >
                 {tick}
                 <ChevronGlyph />
@@ -239,6 +294,8 @@ export default function FilesTree(props: FilesTreeProps) {
               style={{ paddingLeft: padFor(depth) }}
               onClick={(event) => onRowClick(event, () => props.onSelectFile(entry))}
               onContextMenu={onRowMenu}
+              {...press}
+              {...drop}
             >
               {tick}
               <span aria-hidden="true" style={{ width: 12, flex: 'none' }} />

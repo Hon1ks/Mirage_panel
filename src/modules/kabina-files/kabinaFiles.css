@@ -1792,3 +1792,30 @@
     opacity: 0.4;
   }
 }
+
+/* Перетаскивание с компьютера: дерево остаётся видно, подсвечена папка под курсором */
+.kf-drop {
+  background: rgba(18, 17, 15, 0.25);
+  align-items: end;
+  padding-bottom: 32px;
+}
+
+.kf-row[data-drop] {
+  background-color: rgba(255, 106, 43, 0.16);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 106, 43, 0.8);
+}
+
+/* Долгое нажатие открывает меню строки: без системной лупы и выделения текста на iPhone */
+.kf-row {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.kf-drop .kf-drop-card {
+  padding: 16px 24px;
+  background: var(--kb-panel);
+  border: 1px solid rgba(255, 106, 43, 0.5);
+  border-radius: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}

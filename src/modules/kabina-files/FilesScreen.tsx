@@ -206,6 +206,10 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
   const revealRef = useRef<string | null>(null);
   const filterRef = useRef<HTMLInputElement>(null);
   const uploadRef = useRef<HTMLInputElement>(null);
+  // «Загрузить сюда» from a folder's menu: the folder the file picker uploads into (null — the current one).
+  const uploadTargetRef = useRef<string | null>(null);
+  // Files dragged over a folder row: they go into that folder instead of the current one.
+  const [dropFolder, setDropFolder] = useState<string | null>(null);
   const dragDepth = useRef(0);
 
   const readProjectId = routeProjectId ?? projects[0]?.projectId ?? null;
@@ -653,6 +657,7 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
     const items: FilesMenuItem[] = [];
     if (isFolder) {
       items.push({ kind: 'item', label: expanded.has(entry.path) ? 'Свернуть' : 'Открыть', icon: <FolderGlyph size={14} />, onSelect: () => toggleFolder(entry) });
+      items.push({ kind: 'item', label: 'Загрузить сюда', icon: <UploadGlyph size={14} />, disabled: !writableHere, hint: writeHint, onSelect: () => pickUploadInto(entry.path) });
       items.push({ kind: 'item', label: 'Новый файл здесь', icon: <FilePlusGlyph size={14} />, disabled: !writableHere, hint: writeHint, onSelect: () => openNewItem('file', entry.path) });
       items.push({ kind: 'item', label: 'Новая папка здесь', icon: <FolderPlusGlyph size={14} />, disabled: !writableHere, hint: writeHint, onSelect: () => openNewItem('directory', entry.path) });
     } else {
@@ -717,12 +722,19 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
     }
   };
 
-  const upload = async (files: File[]) => {
-    if (!routeProjectId || !currentFolder || !canWriteIn(currentFolder) || files.length === 0) {
+  /** Uploads into `folder` (default: the current one), only inside the open project. */
+  const upload = async (files: File[], folder: string | null = currentFolder) => {
+    if (!routeProjectId || !folder || !canWriteIn(folder) || files.length === 0) {
       if (files.length) setNote({ kind: 'error', text: `Загружать можно только в папку открытого проекта — выбери проект ${isPhone ? 'выше' : 'слева'}.` });
       return;
     }
-    await sendUpload(currentFolder, files, files.map((file) => file.name));
+    await sendUpload(folder, files, files.map((file) => file.name));
+  };
+
+  /** «Загрузить сюда»: the file picker, uploading into `folder`. */
+  const pickUploadInto = (folder: string) => {
+    uploadTargetRef.current = folder;
+    uploadRef.current?.click();
   };
 
   const uploadUnderNewNames = (renames: Map<number, string>) => {
@@ -794,7 +806,10 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
     const onLeave = (event: DragEvent) => {
       if (!hasFiles(event)) return;
       dragDepth.current = Math.max(0, dragDepth.current - 1);
-      if (dragDepth.current === 0) setIsDragging(false);
+      if (dragDepth.current === 0) {
+        setIsDragging(false);
+        setDropFolder(null);
+      }
     };
     const onOver = (event: DragEvent) => {
       if (hasFiles(event)) event.preventDefault();
@@ -804,7 +819,10 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
       event.preventDefault();
       dragDepth.current = 0;
       setIsDragging(false);
-      void upload(Array.from(event.dataTransfer?.files ?? []));
+      // Dropped on a folder row: into that folder; anywhere else: into the current one.
+      const target = dropFolder ?? currentFolder;
+      setDropFolder(null);
+      void upload(Array.from(event.dataTransfer?.files ?? []), target);
     };
     window.addEventListener('dragenter', onEnter);
     window.addEventListener('dragleave', onLeave);
@@ -932,7 +950,10 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
             >
               <FilePlusGlyph />Новый файл
             </Button>
-            <Button variant="pri" disabled={!writable || isUploading} title={writable ? undefined : writeHint} onClick={() => uploadRef.current?.click()}>
+            <Button variant="pri" disabled={!writable || isUploading} title={writable ? undefined : writeHint} onClick={() => {
+              uploadTargetRef.current = null;
+              uploadRef.current?.click();
+            }}>
               <UploadGlyph />{isUploading ? 'Загружаю…' : 'Загрузить'}
             </Button>
             <input
@@ -941,7 +962,10 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
               multiple
               hidden
               onChange={(event) => {
-                void upload(Array.from(event.target.files ?? []));
+                // «Загрузить сюда» picked a folder; the header button uploads into the current one.
+                const target = uploadTargetRef.current ?? currentFolder;
+                uploadTargetRef.current = null;
+                void upload(Array.from(event.target.files ?? []), target);
                 event.target.value = '';
               }}
             />
@@ -1189,6 +1213,8 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
                 toggleChecked(entry);
               }}
               onContextMenu={(entry, x, y) => setRowMenu({ entry, x, y })}
+              dropFolder={dropFolder}
+              onDragOverFolder={setDropFolder}
               onLoadMore={(folderPath) => void loadMore(folderPath)}
               onRetry={(folderPath) => void loadFolder(folderPath, true)}
             />
@@ -1261,15 +1287,20 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
         );
       })()}
 
-      {isDragging && (
-        <div className="kf-drop kb-fadein" aria-hidden="true">
-          <div className="kf-drop-card">
-            <UploadGlyph size={28} color="var(--kb-signal)" />
-            <span className="kf-drop-title">{writable ? `Отпусти — загружу в ${basename(currentFolder ?? '')}/` : 'Сюда загрузить нельзя'}</span>
-            <span className="kb-m kf-hint">{writable ? 'до 20 файлов, каждый до 200 МБ' : writeHint}</span>
+      {isDragging && (() => {
+        // Over a folder row the files go into that folder; elsewhere into the current one.
+        const target = dropFolder ?? currentFolder;
+        const canDrop = canWriteIn(target);
+        return (
+          <div className="kf-drop kb-fadein" aria-hidden="true">
+            <div className="kf-drop-card">
+              <UploadGlyph size={28} color="var(--kb-signal)" />
+              <span className="kf-drop-title">{canDrop ? `Отпусти — загружу в ${basename(target ?? '')}/` : 'Сюда загрузить нельзя'}</span>
+              <span className="kb-m kf-hint">{canDrop ? 'наведи на папку в дереве, чтобы загрузить в неё · до 20 файлов, каждый до 200 МБ' : writeHint}</span>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }

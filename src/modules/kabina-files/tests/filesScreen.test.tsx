@@ -378,3 +378,41 @@ test('the preview\'s «Скачать» fills with the progress itself; a second
   assert.ok(screen.getByRole('button', { name: /^Скачать$/ }), 'back to «Скачать»');
   assert.equal(screen.getByRole('alert').textContent, 'Скачивание отменено.');
 });
+
+test('«Загрузить сюда» in a folder\'s menu uploads into that folder, not the current one', async () => {
+  await renderFiles();
+  apiMock.kabinaFiles.upload.mockImplementation(async () => plainResponse({ uploadedCount: 1 }));
+  fireEvent.contextMenu(screen.getByRole('treeitem', { name: /docs/ }), { clientX: 10, clientY: 10 });
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Загрузить сюда' }));
+  const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+  const file = new File(['x'], 'план.txt', { type: 'text/plain' });
+  fireEvent.change(input, { target: { files: [file] } });
+  await flush();
+  const form = apiMock.kabinaFiles.upload.mock.calls[0][1] as FormData;
+  assert.equal(form.get('targetPath'), `${ROOT}/docs`);
+});
+
+test('a long press on a row opens its menu on a touch screen (no contextmenu on iPhone)', async () => {
+  // jsdom has no PointerEvent: a MouseEvent that carries `pointerType` stands in for a finger.
+  class TouchPointer extends MouseEvent {
+    pointerType: string;
+    constructor(type: string, init: MouseEventInit & { pointerType?: string } = {}) {
+      super(type, init);
+      this.pointerType = init.pointerType ?? 'mouse';
+    }
+  }
+  vi.stubGlobal('PointerEvent', TouchPointer);
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  try {
+    await renderFiles();
+    const row = screen.getByRole('treeitem', { name: /deploy\.sh/ });
+    fireEvent.pointerDown(row, { pointerType: 'touch', clientX: 20, clientY: 30 });
+    act(() => {
+      vi.advanceTimersByTime(600);
+    });
+    assert.ok(screen.getByRole('menu', { name: 'Действия: deploy.sh' }));
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});
