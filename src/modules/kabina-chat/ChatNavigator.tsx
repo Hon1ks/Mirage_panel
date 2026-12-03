@@ -87,6 +87,8 @@ export default function ChatNavigator(props: ChatNavigatorProps) {
   const [isArchiveOpen, setIsArchiveOpen] = useState(false);
   // The dialog whose «⋯» menu is open, and the one being renamed in place.
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  // The dialog whose «Удалить навсегда» waits for a second tap in its menu (or in the archive).
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<{ id: string; title: string } | null>(null);
 
   const data = useNavigatorData(true, query);
@@ -218,6 +220,21 @@ export default function ChatNavigator(props: ChatNavigatorProps) {
       }
     } catch (error) {
       console.error('Restore session failed:', error);
+    }
+  };
+
+  /** «Удалить навсегда»: the row and its transcript files are gone; no way back, so it is confirmed in the menu. */
+  const removeForever = async (sessionId: string) => {
+    setMenuFor(null);
+    setConfirmDelete(null);
+    try {
+      const response = await api.deleteSession(sessionId, true);
+      if (response.ok) {
+        onArchived(sessionId);
+        setArchived((current) => current?.filter((session) => session.sessionId !== sessionId) ?? current);
+      }
+    } catch (error) {
+      console.error('Delete session failed:', error);
     }
   };
 
@@ -417,7 +434,11 @@ export default function ChatNavigator(props: ChatNavigatorProps) {
               <DotsIcon />
             </button>
             {isMenuOpen && (
-              <NavRowMenu onClose={() => setMenuFor(null)}>
+              <NavRowMenu onClose={() => {
+                setMenuFor(null);
+                setConfirmDelete(null);
+              }}
+              >
                 {isBig && (
                   <button type="button" role="menuitem" className="kbc-menu-item" data-tone="sand" onClick={() => {
                     setMenuFor(null);
@@ -438,6 +459,15 @@ export default function ChatNavigator(props: ChatNavigatorProps) {
                 <button type="button" role="menuitem" className="kbc-menu-item" onClick={() => void archive(session.id)}>
                   В архив
                 </button>
+                {confirmDelete === session.id ? (
+                  <button type="button" role="menuitem" className="kbc-menu-item" data-tone="danger" onClick={() => void removeForever(session.id)}>
+                    Точно удалить? Переписка сотрётся
+                  </button>
+                ) : (
+                  <button type="button" role="menuitem" className="kbc-menu-item" data-tone="danger" onClick={() => setConfirmDelete(session.id)}>
+                    Удалить навсегда…
+                  </button>
+                )}
               </NavRowMenu>
             )}
           </>
@@ -518,7 +548,8 @@ export default function ChatNavigator(props: ChatNavigatorProps) {
             </div>
           </div>
         );
-      case 'archived':
+      case 'archived': {
+        const asking = confirmDelete === item.session.id;
         return (
           <div key={item.key} className="kbn-row-wrap" role="none">
             <div {...common} className="kbn-row kbn-srow" data-archived="">
@@ -528,8 +559,24 @@ export default function ChatNavigator(props: ChatNavigatorProps) {
               </span>
               <span className="kbn-restore kb-m">вернуть</span>
             </div>
+            {/* Deleting from the archive: one tap asks, the second deletes (the row itself restores). */}
+            <button
+              type="button"
+              className="kbn-del kb-m"
+              data-asking={asking ? '' : undefined}
+              aria-label={asking ? `Точно удалить «${item.session.title}» навсегда` : `Удалить «${item.session.title}» навсегда`}
+              tabIndex={-1}
+              onClick={(event) => {
+                event.stopPropagation();
+                if (asking) void removeForever(item.session.id);
+                else setConfirmDelete(item.session.id);
+              }}
+            >
+              {asking ? 'точно удалить?' : 'удалить'}
+            </button>
           </div>
         );
+      }
       default:
         return null;
     }

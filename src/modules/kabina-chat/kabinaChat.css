@@ -5648,3 +5648,52 @@ html[data-kb-keyboard] .kbc-pcomposer {
   border-color: var(--kb-signal);
   color: var(--kb-head);
 }
+
+/* «Удалить навсегда» в меню диалога и «удалить» в архиве (второе нажатие подтверждает) */
+.kbc-menu-item[data-tone='danger'] {
+  color: var(--kb-signal-text);
+}
+
+.kbn-row-wrap:has(.kbn-del) {
+  position: relative;
+}
+
+.kbn-row-wrap:has(.kbn-del) .kbn-row {
+  padding-right: 128px;
+}
+
+.kbn-del {
+  position: absolute;
+  right: 64px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 28px;
+  padding: 0 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-size: 10.5px;
+  color: var(--kb-mute);
+  cursor: pointer;
+}
+
+.kbn-del:hover,
+.kbn-del[data-asking] {
+  border-color: rgba(255, 106, 43, 0.5);
+  color: var(--kb-signal-text);
+}
+
+.kbn[data-phone] .kbn-del {
+  min-height: 40px;
+}
+
+/* Сенсорные экраны без наведения (iPad, iPhone в широком окне): «⋯» у диалога виден всегда */
+@media (hover: none) {
+  .kbn-dots {
+    opacity: 1;
+  }
+
+  .kbn-row-wrap[data-manage] .kbn-time {
+    opacity: 0;
+  }
+}
