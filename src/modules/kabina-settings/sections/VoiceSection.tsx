@@ -121,6 +121,7 @@ export default function VoiceSection({ settings, update }: VoiceSectionProps) {
               onChange={(engine) => patch({ engine })}
               options={[
                 { value: 'yandex', label: 'Яндекс SpeechKit', tag: '~0,3 с', desc: 'Облако. Лучше всех понимает русский, названия проектов и термины.' },
+                { value: 'groq', label: 'Groq Whisper', tag: '~1 с', desc: 'Облако, бесплатно в пределах дневного лимита. Whisper large-v3, понимает язык из настройки выше.' },
                 { value: 'whisper', label: 'Whisper на сервере', tag: '~2 с', desc: 'Локально на твоём сервере — звук никуда не уходит. Медленнее, грузит процессор.' },
               ]}
             />

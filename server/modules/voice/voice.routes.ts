@@ -5,15 +5,15 @@ import express from 'express';
 import type { VoiceRequestOverrides, VoiceService, VoiceServiceResult } from '@/shared/types.js';
 import { asyncHandler } from '@/shared/utils.js';
 
-import type { SpeechKitService } from './speechkit.service.js';
+import type { TranscriptionService } from './transcription.service.js';
 import { isKnownTimeZone } from './voice-intent.service.js';
 import type { VoiceIntentService } from './voice-intent.service.js';
 
 type VoiceRouterDependencies = {
   voiceService: VoiceService;
   parseAudioUpload: express.RequestHandler;
-  /** Yandex SpeechKit transcriber; preferred over the generic backend when it has a key. */
-  speechKit: SpeechKitService;
+  /** SpeechKit / Groq / generic backend, chosen by the voice settings. */
+  transcription: TranscriptionService;
   intentService: VoiceIntentService;
 };
 
@@ -55,8 +55,8 @@ export function createVoiceRouter(dependencies: VoiceRouterDependencies): expres
 
   router.get('/health', asyncHandler(async (_request, response) => {
     const generic = dependencies.voiceService.getHealth();
-    const speechKit = await dependencies.speechKit.isConfigured();
-    response.json({ configured: generic.configured || speechKit, speechKit });
+    const { speechKit, groq } = await dependencies.transcription.configuredEngines();
+    response.json({ configured: generic.configured || speechKit || groq, speechKit, groq });
   }));
 
   router.post('/transcribe', (request, response, next) => {
@@ -80,11 +80,8 @@ export function createVoiceRouter(dependencies: VoiceRouterDependencies): expres
           mimeType: request.file.mimetype || 'audio/webm',
           fileName: request.file.originalname || 'recording.webm',
         };
-        // SpeechKit wins when a key exists; otherwise the generic OpenAI-style backend
-        // answers, and without both the client gets code VOICE_NOT_CONFIGURED.
-        const result = await dependencies.speechKit.isConfigured()
-          ? await dependencies.speechKit.transcribe(audio)
-          : await dependencies.voiceService.transcribe({ audio, overrides: parseVoiceOverrides(request) });
+        // Without any configured engine the client gets code VOICE_NOT_CONFIGURED.
+        const result = await dependencies.transcription.transcribe(audio, parseVoiceOverrides(request));
 
         if (sendFailure(response, result)) {
           return;

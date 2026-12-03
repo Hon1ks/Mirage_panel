@@ -163,7 +163,7 @@ const PATCH_SCHEMA: Schema = {
   },
   voice: {
     language: oneOf('ru', 'en', 'auto'),
-    engine: oneOf('yandex', 'whisper'),
+    engine: oneOf('yandex', 'whisper', 'groq'),
     sendOnRelease: boolean,
     speakReplies: boolean,
     hotkey,

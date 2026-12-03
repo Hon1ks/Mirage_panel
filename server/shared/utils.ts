@@ -43,6 +43,30 @@ import type {
  */
 export const IS_PLATFORM = process.env.VITE_IS_PLATFORM === 'true';
 
+/**
+ * Reads an API key from the environment: the variable `valueName` itself, or the
+ * first line of the file named by `fileName` (re-read on every call, so a rotated
+ * key applies at once — e.g. a systemd LoadCredential path). Neither set, the file
+ * missing or empty — null. There is no default file. Used by the voice module for
+ * the SpeechKit and Groq keys; `readText` is injectable for tests. Never log the result.
+ */
+export async function readApiKeyFromEnv(
+  valueName: string,
+  fileName: string,
+  env: NodeJS.ProcessEnv = process.env,
+  readText: (filePath: string) => Promise<string> = (filePath) => readFile(filePath, 'utf8'),
+): Promise<string | null> {
+  const fromEnv = env[valueName]?.trim();
+  if (fromEnv) return fromEnv;
+  const file = env[fileName]?.trim();
+  if (!file) return null;
+  try {
+    return (await readText(file)).split(/\r?\n/)[0].trim() || null;
+  } catch {
+    return null;
+  }
+}
+
 // ---------------------------
 //----------------- NORMALIZED MESSAGE HELPER INPUT TYPES ------------
 /**

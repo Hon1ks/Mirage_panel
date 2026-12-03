@@ -4,11 +4,14 @@ import { query } from '@anthropic-ai/claude-agent-sdk';
 import multer from 'multer';
 
 import { projectsDb } from '@/modules/database/index.js';
+import { mirageSettingsService } from '@/modules/mirage-settings/index.js';
 import { resolveClaudeCodeExecutablePath } from '@/shared/claude-cli-path.js';
 import { getPanelTimeZone } from '@/shared/utils.js';
 
 import { decodeAudioToPcm } from './audio-decode.service.js';
+import { createGroqService, readGroqApiKey } from './groq.service.js';
 import { createSpeechKitService, readSpeechKitApiKey } from './speechkit.service.js';
+import { createTranscriptionService } from './transcription.service.js';
 import { createVoiceIntentService, VOICE_INTENT_SCHEMA, VOICE_INTENT_SYSTEM_PROMPT } from './voice-intent.service.js';
 import { createVoiceRouter } from './voice.routes.js';
 import { createVoiceService } from './voice.service.js';
@@ -54,6 +57,23 @@ const speechKit = createSpeechKitService({
   loadApiKey: () => readSpeechKitApiKey(),
   convertToPcm: (audio) => decodeAudioToPcm(audio),
   fetchBackend: (url, options) => timedFetch(url, options, 60_000),
+});
+
+const groq = createGroqService({
+  // Off unless GROQ_API_KEY or GROQ_API_KEY_FILE is set.
+  loadApiKey: () => readGroqApiKey(),
+  model: process.env.GROQ_STT_MODEL,
+  fetchBackend: (url, options) => timedFetch(url, options, 60_000),
+});
+
+const transcription = createTranscriptionService({
+  speechKit,
+  groq,
+  voiceService,
+  readPreferences: async () => {
+    const { engine, language } = (await mirageSettingsService.getSettings()).settings.voice;
+    return { engine, language };
+  },
 });
 
 /** Asks Claude (haiku, no tools, no saved session) to parse speech into actions as JSON. */
@@ -122,6 +142,6 @@ const audioUpload = multer({
 export const voiceRoutes = createVoiceRouter({
   voiceService,
   parseAudioUpload: audioUpload.single('audio'),
-  speechKit,
+  transcription,
   intentService,
 });

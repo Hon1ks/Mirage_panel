@@ -7,5 +7,6 @@ export { default as mirageSettingsRoutes } from './mirage-settings.routes.js';
 export { applyStoredMirageRuntimeSettings } from './services/mirage-settings.service.js';
 
 // mirageSettingsService: the notifications module's Telegram bot reads
-// `notifications.*` (channel, event switches, quiet hours) before each message.
+// `notifications.*` (channel, event switches, quiet hours) before each message;
+// the voice module reads `voice.engine` / `voice.language` before each transcription.
 export { mirageSettingsService } from './services/mirage-settings.service.js';

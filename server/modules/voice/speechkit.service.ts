@@ -1,6 +1,5 @@
-import { readFile } from 'node:fs/promises';
-
 import type { VoiceAudioUpload, VoiceServiceResult } from '@/shared/types.js';
+import { readApiKeyFromEnv } from '@/shared/utils.js';
 
 const SPEECHKIT_URL = 'https://stt.api.cloud.yandex.net/speech/v1/stt:recognize';
 const SAMPLE_RATE = 16_000;
@@ -22,19 +21,11 @@ type SpeechKitDependencies = {
  * how to turn it on. There is no default file. Used by the voice module; exported
  * for the voice tests.
  */
-export async function readSpeechKitApiKey(
+export function readSpeechKitApiKey(
   env: NodeJS.ProcessEnv = process.env,
-  readText: (filePath: string) => Promise<string> = (filePath) => readFile(filePath, 'utf8'),
+  readText?: (filePath: string) => Promise<string>,
 ): Promise<string | null> {
-  const fromEnv = env.YANDEX_SPEECHKIT_API_KEY?.trim();
-  if (fromEnv) return fromEnv;
-  const file = env.YANDEX_SPEECHKIT_API_KEY_FILE?.trim();
-  if (!file) return null;
-  try {
-    return (await readText(file)).split(/\r?\n/)[0].trim() || null;
-  } catch {
-    return null;
-  }
+  return readApiKeyFromEnv('YANDEX_SPEECHKIT_API_KEY', 'YANDEX_SPEECHKIT_API_KEY_FILE', env, readText);
 }
 
 /**

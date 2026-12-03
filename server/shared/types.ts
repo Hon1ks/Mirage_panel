@@ -2882,7 +2882,7 @@ export type MirageSettings = {
   };
   voice: {
     language: 'ru' | 'en' | 'auto';
-    engine: 'yandex' | 'whisper';
+    engine: 'yandex' | 'whisper' | 'groq';
     sendOnRelease: boolean;
     speakReplies: boolean;
     hotkey: string;

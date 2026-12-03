@@ -147,7 +147,7 @@ export default function KabinaSettingsScreen({ section, renderClassic }: KabinaS
   const metas: Record<SectionId, string> = settings
     ? {
       claude: `${({ default: 'Default', auto: 'Auto', plan: 'Plan', acceptEdits: 'Принимать правки' } as const)[settings.claude.permissionMode]} · ${settings.claude.model.replace(/^./, (letter) => letter.toUpperCase())} · ${settings.claude.effort}`,
-      voice: `${voiceHotkeyLabel(settings.voice.hotkey)} · ${settings.voice.engine === 'yandex' ? 'SpeechKit' : 'Whisper'}`,
+      voice: `${voiceHotkeyLabel(settings.voice.hotkey)} · ${({ yandex: 'SpeechKit', groq: 'Groq', whisper: 'Whisper' } as const)[settings.voice.engine]}`,
       home: `${settings.home.widgets.filter((widget) => widget.enabled).length} из ${settings.home.widgets.length} виджетов`,
       notify: (() => {
         const names = [
