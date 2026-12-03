@@ -67,6 +67,9 @@ test('the frame lands on <html> as CSS variables and data-kb-keyboard', () => {
   assert.equal(root.hasAttribute('data-kb-keyboard'), true);
   applyViewportFrame({ height: 844, top: 0, keyboard: 0, keyboardOpen: false }, root);
   assert.equal(root.hasAttribute('data-kb-keyboard'), false);
+  // No keyboard: the layers keep their full-screen box (an iPhone home-screen app reports a short viewport).
+  assert.equal(root.style.getPropertyValue('--kb-vv-height'), '');
+  assert.equal(root.style.getPropertyValue('--kb-vv-top'), '');
 });
 
 class FakeVisualViewport extends EventTarget {
@@ -93,7 +96,7 @@ test('the hook follows visualViewport resize and scroll, and cleans up', () => {
   const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
 
   const { unmount } = renderHook(() => useVisualViewportFrame());
-  assert.equal(root.style.getPropertyValue('--kb-vv-height'), '844px');
+  assert.equal(root.style.getPropertyValue('--kb-vv-height'), '', 'no keyboard — the full-screen box, not the reported height');
   assert.equal(scrollTo.mock.calls.length, 0, 'no keyboard — the page is left alone');
 
   // The keyboard opens: Safari shrinks, then pans the visual viewport.

@@ -43,10 +43,21 @@ export function computeViewportFrame(input: {
   };
 }
 
-/** Writes the frame to `<html>`: `--kb-vv-height`, `--kb-vv-top`, `--kb-keyboard`, `data-kb-keyboard`. */
+/**
+ * Writes the frame to `<html>`: `--kb-vv-height`, `--kb-vv-top`, `--kb-keyboard`, `data-kb-keyboard`.
+ * Only while the keyboard is up are the layers pinned to the visual viewport. Without it they
+ * keep their own fixed full-screen box (the CSS fallbacks): an iPhone home-screen app with the
+ * translucent status bar reports a visual viewport shorter than the screen by the status bar,
+ * and a pinned shell sat that much too high with an empty strip under the bottom bar.
+ */
 export function applyViewportFrame(frame: ViewportFrame, root: HTMLElement = document.documentElement) {
-  root.style.setProperty('--kb-vv-height', `${frame.height}px`);
-  root.style.setProperty('--kb-vv-top', `${frame.top}px`);
+  if (frame.keyboardOpen) {
+    root.style.setProperty('--kb-vv-height', `${frame.height}px`);
+    root.style.setProperty('--kb-vv-top', `${frame.top}px`);
+  } else {
+    root.style.removeProperty('--kb-vv-height');
+    root.style.removeProperty('--kb-vv-top');
+  }
   root.style.setProperty('--kb-keyboard', `${frame.keyboard}px`);
   if (frame.keyboardOpen) root.setAttribute('data-kb-keyboard', '');
   else root.removeAttribute('data-kb-keyboard');
