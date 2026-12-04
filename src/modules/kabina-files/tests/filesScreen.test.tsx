@@ -416,3 +416,18 @@ test('a long press on a row opens its menu on a touch screen (no contextmenu on 
     vi.unstubAllGlobals();
   }
 });
+
+test('without ?project= (the tree opened from «Проекты») a folder of a project still takes uploads', async () => {
+  apiMock.kabinaFiles.upload.mockImplementation(async () => plainResponse({ uploadedCount: 1 }));
+  await renderFiles('/files', null);
+  const docs = await screen.findByRole('treeitem', { name: /demo-site/ });
+  fireEvent.contextMenu(docs, { clientX: 10, clientY: 10 });
+  const upload = screen.getByRole('menuitem', { name: 'Загрузить сюда' }) as HTMLButtonElement;
+  assert.equal(upload.disabled, false, 'the project folder is writable from the shared tree');
+  fireEvent.click(upload);
+  const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+  fireEvent.change(input, { target: { files: [new File(['x'], 'a.txt')] } });
+  await flush();
+  assert.equal(apiMock.kabinaFiles.upload.mock.calls[0][0], 'p-zag', 'sent through the project that holds the folder');
+  assert.equal((apiMock.kabinaFiles.upload.mock.calls[0][1] as FormData).get('targetPath'), ROOT);
+});

@@ -385,8 +385,19 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
   }, []);
 
   const currentFolder = rootPath ? folderOfSelection(selected?.path ?? null, selected?.type === 'directory', rootPath) : null;
-  const canWriteIn = (target: string | null) => Boolean(project && target && isWithin(project.path, target));
-  const canEditEntry = Boolean(project && selected && isWithin(project.path, selected.path) && selected.path !== project.path);
+  /**
+   * The project a path lies in (the deepest one, its own folder included). Writing goes
+   * through that project, so the tree opened from «Проекты» or a crumb can upload, create
+   * and rename too, not only with `?project=` — as in the authors' tree.
+   */
+  const folderProject = (target: string | null): KabinaProjectRef | null => (
+    target
+      ? projects.filter((candidate) => isWithin(candidate.path, target)).sort((left, right) => right.path.length - left.path.length)[0] ?? null
+      : null
+  );
+  const canWriteIn = (target: string | null) => Boolean(folderProject(target));
+  const selectedProject = selected ? folderProject(selected.path) : null;
+  const canEditEntry = Boolean(selected && selectedProject && selectedProject.path !== selected.path);
 
   const rememberRecent = (entry: KabinaFileEntry) => {
     const item: RecentFile = { entry, projectId: routeProjectId, projectName: project ? basename(project.path) : basename(parentOf(entry.path)), at: Date.now() };
@@ -451,9 +462,10 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
     const folder = newTarget ?? currentFolder;
     const isFile = newKind === 'file';
     const name = newFolderName.trim() || (isFile ? 'новый-файл.md' : 'новая-папка');
-    if (!routeProjectId || !folder || !canWriteIn(folder)) return;
+    const owner = folderProject(folder);
+    if (!owner || !folder) return;
     try {
-      await readApiJson(await api.createFile(routeProjectId, { path: folder, type: newKind, name }));
+      await readApiJson(await api.createFile(owner.projectId, { path: folder, type: newKind, name }));
       setIsNewFolderOpen(false);
       setNewFolderName('');
       setExpanded((current) => new Set(current).add(folder));
@@ -665,7 +677,7 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
     }
     items.push({ kind: 'separator' });
     items.push({
-      kind: 'item', label: 'Переименовать', icon: <PencilGlyph />, disabled: !(project && isWithin(project.path, entry.path) && entry.path !== project.path), hint: 'Переименовать можно внутри открытого проекта',
+      kind: 'item', label: 'Переименовать', icon: <PencilGlyph />, disabled: !editable, hint: editHint,
       onSelect: () => {
         setSelected(entry);
         setIsSheetOpen(true);
@@ -692,7 +704,8 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
 
   // `names` — what each file is saved as: its own name, or the one given in the conflict window.
   const sendUpload = async (folder: string, files: File[], names: string[], attempt = 0) => {
-    if (!routeProjectId) return;
+    const owner = folderProject(folder);
+    if (!owner) return;
     const formData = new FormData();
     formData.append('targetPath', folder);
     formData.append('requestedFileCount', String(files.length));
@@ -700,7 +713,7 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
     formData.append('relativePaths', JSON.stringify(names));
     setIsUploading(true);
     try {
-      const body = await readApiJson<{ uploadedCount?: number }>(await api.kabinaFiles.upload(routeProjectId, formData));
+      const body = await readApiJson<{ uploadedCount?: number }>(await api.kabinaFiles.upload(owner.projectId, formData));
       const count = body.uploadedCount ?? files.length;
       const renamed = names.filter((name, index) => name !== files[index].name);
       const renamedText = renamed.length === 1 ? ` — как ${renamed[0]}` : renamed.length > 1 ? ` — ${renamed.length} под новыми именами` : '';
@@ -724,8 +737,8 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
 
   /** Uploads into `folder` (default: the current one), only inside the open project. */
   const upload = async (files: File[], folder: string | null = currentFolder) => {
-    if (!routeProjectId || !folder || !canWriteIn(folder) || files.length === 0) {
-      if (files.length) setNote({ kind: 'error', text: `Загружать можно только в папку открытого проекта — выбери проект ${isPhone ? 'выше' : 'слева'}.` });
+    if (!folder || !canWriteIn(folder) || files.length === 0) {
+      if (files.length) setNote({ kind: 'error', text: 'Загружать можно только в папки проектов — эта папка не входит ни в один проект.' });
       return;
     }
     await sendUpload(folder, files, files.map((file) => file.name));
@@ -745,11 +758,12 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
   };
 
   const archiveSelected = async () => {
-    if (!selected || !routeProjectId || !canEditEntry) return;
+    const owner = selected ? folderProject(selected.path) : null;
+    if (!selected || !owner || !canEditEntry) return;
     const entry = selected;
     try {
-      const body = await readApiJson<{ data: { originalPath: string; archivedPath: string } }>(await api.kabinaFiles.archive(routeProjectId, entry.path));
-      setNote({ kind: 'archived', name: entry.name, projectId: routeProjectId, ...body.data });
+      const body = await readApiJson<{ data: { originalPath: string; archivedPath: string } }>(await api.kabinaFiles.archive(owner.projectId, entry.path));
+      setNote({ kind: 'archived', name: entry.name, projectId: owner.projectId, ...body.data });
       setSelected(null);
       await reloadFolder(parentOf(entry.path));
     } catch (error) {
@@ -770,9 +784,10 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
   };
 
   const renameSelected = async (newName: string) => {
-    if (!selected || !routeProjectId) return;
+    const owner = selected ? folderProject(selected.path) : null;
+    if (!selected || !owner) return;
     try {
-      const body = await readApiJson<{ newPath: string }>(await api.renameFile(routeProjectId, { oldPath: selected.path, newName }));
+      const body = await readApiJson<{ newPath: string }>(await api.renameFile(owner.projectId, { oldPath: selected.path, newName }));
       await reloadFolder(parentOf(selected.path));
       setPendingSelect(body.newPath);
     } catch (error) {
@@ -858,7 +873,7 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
   const changedCount = git?.changed.size ?? 0;
   const disk = meta?.disk ?? null;
   const writable = canWriteIn(currentFolder);
-  const writeHint = project ? 'Только внутри открытого проекта' : `Выбери проект ${isPhone ? 'выше' : 'слева'} — загружать и создавать можно внутри проекта`;
+  const writeHint = 'Загружать и создавать можно только в папках проектов — эта папка не в проекте';
   const favourites = projects.filter((candidate) => candidate.isStarred);
   // The place the tree is in: the deepest place containing the tree's root (a project inside «Проекты» marks «Проекты»).
   const currentPlaceId = rootPath

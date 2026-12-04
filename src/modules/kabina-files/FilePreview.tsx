@@ -585,7 +585,7 @@ export default function FilePreview(props: FilePreviewProps) {
           type="button"
           className="kf-quiet"
           disabled={!entry || !props.canEdit}
-          title={props.canEdit ? undefined : 'Переименовать можно только внутри открытого проекта'}
+          title={props.canEdit ? undefined : 'Переименовать можно только внутри папок проектов'}
           onClick={() => {
             setRenameValue(entry?.name ?? '');
             setIsRenaming(true);
@@ -620,7 +620,7 @@ export default function FilePreview(props: FilePreviewProps) {
           className="kf-quiet"
           data-danger=""
           disabled={!entry || !props.canEdit}
-          title={props.canEdit ? 'Переносит в ~/.claude/archive — вернуть можно в любой момент' : 'В архив можно убрать только то, что внутри открытого проекта'}
+          title={props.canEdit ? 'Переносит в ~/.claude/archive — вернуть можно в любой момент' : 'В архив можно убрать только то, что внутри папок проектов'}
           onClick={props.onArchive}
         >
           <ArchiveGlyph size={14} />В архив
