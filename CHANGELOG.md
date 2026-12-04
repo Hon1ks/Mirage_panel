@@ -3,6 +3,11 @@
 All notable changes to CloudCLI UI will be documented in this file.
 The 0.x entries on top are this copy of Mirage Cloud Panel (github.com/Hon1ks/Mirage_panel).
 
+## [0.2.1](https://github.com/Hon1ks/Mirage_panel/releases/tag/v0.2.1) — Mirage (Hon1ks) (2026-12-04)
+
+#### Исправления
+- Файлы: «Загрузить сюда», «Новый файл/папка здесь» и «Переименовать» работают в любой папке проекта, в том числе когда дерево открыто из общего списка «Проекты», а не из конкретного проекта (раньше эти пункты были серыми).
+
 ## [0.2.0](https://github.com/Hon1ks/Mirage_panel/releases/tag/v0.2.0) — Mirage (Hon1ks) (2026-12-03)
 
 Изменённая версия Mirage Cloud Panel v0.1.0. Обновление: `scripts/server/update.sh` или `git pull --ff-only && npm ci --include=dev && npm run build`.

@@ -1,7 +1,7 @@
 {
   "name": "mirage-cloud-panel",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.2.1",
   "productName": "Mirage Cloud Panel",
   "description": "Self-hosted web panel for Claude Code. A modified version of CloudCLI UI (https://github.com/siteboon/claudecodeui).",
   "type": "module",
