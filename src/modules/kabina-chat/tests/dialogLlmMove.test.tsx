@@ -54,3 +54,21 @@ test('no move while a turn runs, and none in a new dialog (a plain model change 
   const { result: freshResult } = renderHook(() => useDialogLlmMove(fresh as unknown as Chat));
   assert.equal(freshResult.current.crossesLlm('deepseek-flash'), false);
 });
+
+test('a compaction that never starts does not hang the move: the model switches after a while', () => {
+  vi.useFakeTimers();
+  try {
+    const chat = fakeChat(false);
+    const { result } = renderHook(() => useDialogLlmMove(chat as unknown as Chat));
+    act(() => {
+      result.current.moveTo('deepseek-v4-pro');
+    });
+    act(() => { vi.advanceTimersByTime(19_000); });
+    assert.equal(chat.selectModel.mock.calls.length, 0);
+    act(() => { vi.advanceTimersByTime(2_000); });
+    assert.deepEqual(chat.selectModel.mock.calls, [['deepseek-v4-pro']]);
+    assert.equal(result.current.movingTo, null);
+  } finally {
+    vi.useRealTimers();
+  }
+});

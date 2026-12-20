@@ -7,6 +7,9 @@ type ChatController = ReturnType<typeof useChatController>;
 /** The text the current model compacts the dialog with before it moves to the other LLM. */
 const COMPACT_FOR_MOVE = '/compact Сохрани цель, принятые решения, что уже сделано в файлах и следующий шаг: диалог продолжит другая модель.';
 
+/** How long a move waits for its compaction turn to start before it switches the model anyway. */
+const NO_TURN_FALLBACK_MS = 20_000;
+
 /** True for a model served by DeepSeek (`deepseek-*`), as the server tells them apart. */
 function isDeepSeekModel(model: string | null | undefined): boolean {
   return typeof model === 'string' && /^deepseek-/i.test(model.trim());
@@ -27,6 +30,18 @@ export function useDialogLlmMove(chat: ChatController) {
   const [movingTo, setMovingTo] = useState<string | null>(null);
   // The compaction turn has been seen running, so its end (not the idle moment before it) switches the model.
   const sawTurnRef = useRef(false);
+
+  // The compaction never started (the command was refused before a turn ran): switch anyway
+  // after a while instead of hanging on «Сжимаю…» for good.
+  useEffect(() => {
+    if (!movingTo || isProcessing) return undefined;
+    const timer = window.setTimeout(() => {
+      if (sawTurnRef.current) return;
+      setMovingTo(null);
+      void selectModel(movingTo);
+    }, NO_TURN_FALLBACK_MS);
+    return () => window.clearTimeout(timer);
+  }, [isProcessing, movingTo, selectModel]);
 
   useEffect(() => {
     if (!movingTo) return;

@@ -786,6 +786,11 @@ export function ModelMenu({ chat, onClose, inline = false, toggleRef, llmMove }:
   const { provider } = chat;
   // A model of the other LLM picked in an open dialog: the menu asks before compacting and moving.
   const [moveCandidate, setMoveCandidate] = useState<{ value: string; label: string } | null>(null);
+  // The question replaces the model list; on the phone the menu sits low in the sheet, so it is scrolled to.
+  const moveRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (moveCandidate) moveRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [moveCandidate]);
   const menuRef = useRef<HTMLDivElement>(null);
   // The room above the composer (px) the drop-up may take; null until measured.
   const [maxHeight, setMaxHeight] = useState<number | null>(null);
@@ -877,8 +882,9 @@ export function ModelMenu({ chat, onClose, inline = false, toggleRef, llmMove }:
           </div>
         </>
       )}
+      <span className="kbc-pop-cap kb-m">МОДЕЛЬ{provider.providerModelsLoading ? ' · гружу…' : ''}</span>
       {moveCandidate && llmMove && (
-        <div className="kbc-llm-move" role="group" aria-label={`Перенести диалог на ${russianModelLabel(moveCandidate.label)}`}>
+        <div ref={moveRef} className="kbc-llm-move" role="group" aria-label={`Перенести диалог на ${russianModelLabel(moveCandidate.label)}`}>
           <span className="kbc-pop-cap kb-m">ПЕРЕНЕСТИ ДИАЛОГ</span>
           <p className="kbc-llm-move-text">
             Другая модель не прочитает историю как есть. Сначала текущая сожмёт диалог в краткое резюме
@@ -903,8 +909,7 @@ export function ModelMenu({ chat, onClose, inline = false, toggleRef, llmMove }:
           </div>
         </div>
       )}
-      <span className="kbc-pop-cap kb-m">МОДЕЛЬ{provider.providerModelsLoading ? ' · гружу…' : ''}</span>
-      {provider.currentProviderModelOptions.map((option) => {
+      {!moveCandidate && provider.currentProviderModelOptions.map((option) => {
         const description = russianModelDescription(option.description);
         return (
           <button
