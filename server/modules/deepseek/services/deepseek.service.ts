@@ -194,6 +194,10 @@ export function createDeepSeekService(dependencies: DeepSeekDependencies) {
         ANTHROPIC_DEFAULT_HAIKU_MODEL: FAST_MODEL,
         CLAUDE_CODE_SUBAGENT_MODEL: FAST_MODEL,
         CLAUDE_CODE_AUTO_COMPACT_WINDOW: AUTO_COMPACT_WINDOW,
+        // Tools that join mid-dialog (MCP servers connecting late) would go into the history as
+        // `tool_definition` blocks, which DeepSeek refuses (422) from the second turn on; off,
+        // the CLI declares them in `tools` and refers to them by name, which DeepSeek reads.
+        CLAUDE_CODE_INLINE_TOOLS: 'false',
       };
     },
   };

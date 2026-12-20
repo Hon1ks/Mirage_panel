@@ -352,7 +352,8 @@ function messageKey(message: ChatMessage, index: number): string {
  */
 export type ChatFeed = { items: FeedItem[]; lastTurnSteps: number; turnTodos: TodoItem[] | null };
 
-export type ChatFeedOptions = { showThoughts?: boolean };
+/** `assistant` — who answers in this dialog («Claude» / «DeepSeek»), for the folded API-failure line. */
+export type ChatFeedOptions = { showThoughts?: boolean; assistant?: string };
 
 export function buildChatFeed(messages: ChatMessage[], now: number = Date.now(), options: ChatFeedOptions = {}): ChatFeed {
   const items: FeedItem[] = [];
@@ -549,7 +550,7 @@ export function buildChatFeed(messages: ChatMessage[], now: number = Date.now(),
   flush();
   // Assigned inside the loop's callback, which the compiler does not follow.
   const lastTodos = turnTodos as Extract<FeedItem, { kind: 'todos' }> | null;
-  return { items: settleApiErrors(items), lastTurnSteps: stepInTurn, turnTodos: lastTodos?.items ?? null };
+  return { items: settleApiErrors(items, options.assistant ?? 'Claude'), lastTurnSteps: stepInTurn, turnTodos: lastTodos?.items ?? null };
 }
 
 /**
@@ -557,12 +558,12 @@ export function buildChatFeed(messages: ChatMessage[], now: number = Date.now(),
  * last thing in the feed (the reply has not resumed yet); a failure that the
  * dialog has moved past shrinks to one quiet line.
  */
-function settleApiErrors(items: FeedItem[]): FeedItem[] {
+function settleApiErrors(items: FeedItem[], assistant: string): FeedItem[] {
   const lastIndex = items.length - 1;
   return items.flatMap((item, index): FeedItem[] => {
     if (item.kind !== 'apiError' || index === lastIndex) return [item];
     if (item.retry) return [];
-    return [{ kind: 'note', key: item.key, text: `Claude не ответил · ${apiErrorChip(item.error)}`, tone: 'err', detail: item.details || null }];
+    return [{ kind: 'note', key: item.key, text: `${assistant} не ответил · ${apiErrorChip(item.error)}`, tone: 'err', detail: item.details || null }];
   });
 }
 

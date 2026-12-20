@@ -25,8 +25,10 @@ export type FeedActions = {
   retry: () => void;
   /** «Продолжить с шага N» under the stop mark. */
   resume: (step: number) => void;
-  /** «Сменить модель на Sonnet» after an API failure; null when Sonnet is already chosen. */
+  /** «Сменить модель на Sonnet» after an API failure; null when Sonnet is already chosen or the dialog is on DeepSeek. */
   switchToSonnet: (() => void) | null;
+  /** Who answers in this dialog and whose servers failed: Claude / Anthropic or DeepSeek / DeepSeek. */
+  names: { assistant: string; vendor: string };
 };
 
 type ChatFeedProps = {
@@ -332,13 +334,15 @@ const FeedRow = memo(function FeedRow({ item, isPhone, attached, isArtifactOpen,
           return (
             <div className="kbc-note kb-m" data-tone="err">
               <span className="kb-led kbc-note-led kb-led-warn" style={{ width: 6, height: 6 }} />
-              <span style={{ flex: 1, minWidth: 0 }}>Claude не ответил · {apiErrorChip(item.error)} · повтор {item.retry.attempt}</span>
+              <span style={{ flex: 1, minWidth: 0 }}>{actions.names.assistant} не ответил · {apiErrorChip(item.error)} · повтор {item.retry.attempt}</span>
             </div>
           );
         }
         return (
           <ClaudeErrorCard
             kind={item.error}
+            assistant={actions.names.assistant}
+            vendor={actions.names.vendor}
             savedStep={item.savedStep || null}
             retryAt={item.at + item.retry.retryDelayMs}
             retryPauseMs={Math.max(1000, item.retry.retryDelayMs)}
@@ -351,6 +355,8 @@ const FeedRow = memo(function FeedRow({ item, isPhone, attached, isArtifactOpen,
       return (
         <ClaudeErrorCard
           kind={item.error}
+          assistant={actions.names.assistant}
+          vendor={actions.names.vendor}
           savedStep={item.savedStep || null}
           onRetryNow={isLast && !isProcessing ? actions.retry : undefined}
           altAction={isLast && !isProcessing && actions.switchToSonnet ? { label: 'Сменить модель на Sonnet', onClick: actions.switchToSonnet } : undefined}

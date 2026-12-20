@@ -91,6 +91,7 @@ test('the Claude Code environment points every model slot at DeepSeek and drops 
     assert.equal(env.ANTHROPIC_DEFAULT_SONNET_MODEL, 'deepseek-v4-pro[1m]');
     assert.equal(env.ANTHROPIC_DEFAULT_HAIKU_MODEL, 'deepseek-flash');
     assert.equal(env.CLAUDE_CODE_SUBAGENT_MODEL, 'deepseek-flash');
+    assert.equal(env.CLAUDE_CODE_INLINE_TOOLS, 'false', 'no tool_definition blocks, which DeepSeek refuses with 422');
   });
 });
 

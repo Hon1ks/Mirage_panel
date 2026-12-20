@@ -36,7 +36,7 @@ function renderFeed(props: Partial<Parameters<typeof ChatFeed>[0]> = {}) {
       decision={null}
       emptyHint={EMPTY_HINT}
       isProcessing={false}
-      actions={{ retry: () => undefined, resume: () => undefined, switchToSonnet: null }}
+      actions={{ retry: () => undefined, resume: () => undefined, switchToSonnet: null, names: { assistant: 'Claude', vendor: 'Anthropic' } }}
       liveAgents={new Map()}
       now={0}
       {...props}

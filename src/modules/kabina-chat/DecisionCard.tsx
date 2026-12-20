@@ -12,6 +12,8 @@ type DecisionCardsProps = {
   requests: PendingPermissionRequest[];
   onDecision: (requestIds: string | string[], decision: Decision) => void;
   isPhone: boolean;
+  /** Who asks: «Claude» (default) or «DeepSeek», by the dialog's model. */
+  assistant?: string;
 };
 
 /** What the user decided last, shown as one quiet line after the card goes («Разрешено один раз · 14:33»). */
@@ -25,7 +27,7 @@ type DecidedNote = { text: string; tone: 'ok' | 'mute' };
  * plan-approval and question variants. Decisions go through the authors'
  * permission handler.
  */
-export default function DecisionCards({ requests, onDecision, isPhone }: DecisionCardsProps) {
+export default function DecisionCards({ requests, onDecision, isPhone, assistant = 'Claude' }: DecisionCardsProps) {
   // The confirmation line of the most recent decision; cleared when a new request arrives.
   const [decided, setDecided] = useState<DecidedNote | null>(null);
 
@@ -41,7 +43,7 @@ export default function DecisionCards({ requests, onDecision, isPhone }: Decisio
   return (
     <>
       {requests.map((request) => (
-        <DecisionCard key={request.requestId} request={request} requests={requests} decide={decide} isPhone={isPhone} />
+        <DecisionCard key={request.requestId} request={request} requests={requests} decide={decide} isPhone={isPhone} assistant={assistant} />
       ))}
       {requests.length === 0 && decided && (
         <div className="kbc-decided kb-m kb-fadein" data-tone={decided.tone}>
@@ -58,6 +60,7 @@ type DecisionCardProps = {
   requests: PendingPermissionRequest[];
   decide: (ids: string | string[], decision: Decision, note: DecidedNote) => void;
   isPhone: boolean;
+  assistant: string;
 };
 
 function useWaitingMinutes(since: Date | undefined): number {
@@ -98,7 +101,7 @@ function describeRequest(request: PendingPermissionRequest): { line: string; not
   return { line: raw ? `${request.toolName} ${raw}` : request.toolName, note: null };
 }
 
-function DecisionCard({ request, requests, decide, isPhone }: DecisionCardProps) {
+function DecisionCard({ request, requests, decide, isPhone, assistant }: DecisionCardProps) {
   const minutes = useWaitingMinutes(request.receivedAt);
   const waitText = minutes < 1 ? 'только что' : `${minutes} мин`;
   const now = () => formatClock(new Date());
@@ -113,7 +116,7 @@ function DecisionCard({ request, requests, decide, isPhone }: DecisionCardProps)
     const plan = String(readRecord(request.input).plan ?? '');
     body = (
       <>
-        <p className="kbc-text">Claude составил план и ждёт твоего «да», прежде чем что-то менять.</p>
+        <p className="kbc-text">{assistant} составил план и ждёт твоего «да», прежде чем что-то менять.</p>
         {plan && <div className="kbc-plan"><Markdown className="kbc-md">{plan}</Markdown></div>}
       </>
     );
@@ -132,7 +135,7 @@ function DecisionCard({ request, requests, decide, isPhone }: DecisionCardProps)
       </div>
     );
   } else if (isQuestion) {
-    return <QuestionCard request={request} decide={decide} waitText={waitText} isPhone={isPhone} />;
+    return <QuestionCard request={request} decide={decide} waitText={waitText} isPhone={isPhone} assistant={assistant} />;
   } else {
     const { line, note } = describeRequest(request);
     const rawInput = formatToolInputForDisplay(request.input);
@@ -148,7 +151,7 @@ function DecisionCard({ request, requests, decide, isPhone }: DecisionCardProps)
     return (
       <PermissionRequestCard
         toolName={request.toolName}
-        reason={reason || `Claude просит разрешить ${request.toolName}. На паузе только этот шаг — остальное ждёт твоего ответа.`}
+        reason={reason || `${assistant} просит разрешить ${request.toolName}. На паузе только этот шаг — остальное ждёт твоего ответа.`}
         waitingSince={request.receivedAt ?? null}
         waitNote="· на паузе только этот шаг"
         command={diff ? undefined : line}
@@ -193,7 +196,7 @@ function DecisionFrame({ waitText, isPhone, children }: { waitText: string; isPh
 
 type QuestionShape = { question: string; header?: string; multiSelect?: boolean; options?: Array<{ label: string; description?: string }> };
 
-function QuestionCard({ request, decide, waitText, isPhone }: { request: PendingPermissionRequest; decide: DecisionCardProps['decide']; waitText: string; isPhone: boolean }) {
+function QuestionCard({ request, decide, waitText, isPhone, assistant }: { request: PendingPermissionRequest; decide: DecisionCardProps['decide']; waitText: string; isPhone: boolean; assistant: string }) {
   const input = readRecord(request.input);
   const questions = (Array.isArray(input.questions) ? input.questions : []) as QuestionShape[];
   // Chosen option labels per question index.
@@ -212,7 +215,7 @@ function QuestionCard({ request, decide, waitText, isPhone }: { request: Pending
     questions.forEach((question, index) => {
       if (picked[index]?.length) answers[question.question] = picked[index].join(', ');
     });
-    decide(request.requestId, { allow: true, updatedInput: { ...input, answers } }, { text: 'Ответ отправлен Claude', tone: 'ok' });
+    decide(request.requestId, { allow: true, updatedInput: { ...input, answers } }, { text: `Ответ отправлен ${assistant}`, tone: 'ok' });
   };
 
   return (

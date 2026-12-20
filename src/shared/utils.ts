@@ -413,3 +413,18 @@ export function subscribeChatEcho(listener: (announcement: ChatEchoAnnouncement)
     chatEchoListeners.delete(listener);
   };
 }
+
+// ---------------------------
+//----------------- MIRAGE LLM NAMES ------------
+
+/**
+ * Who answers in a dialog on `model`, for the words the chat shows: `assistant` — the name
+ * in «Сообщение Claude», «DeepSeek не ответил»; `vendor` — whose servers failed in an API
+ * error («Anthropic вернул ошибку»). A `deepseek-*` model is DeepSeek, anything else Claude.
+ * Used by the kabina-chat module (composer, feed, decision and error cards).
+ */
+export function llmNamesOfModel(model: string | null | undefined): { assistant: 'Claude' | 'DeepSeek'; vendor: 'Anthropic' | 'DeepSeek' } {
+  return typeof model === 'string' && /^deepseek-/i.test(model.trim())
+    ? { assistant: 'DeepSeek', vendor: 'DeepSeek' }
+    : { assistant: 'Claude', vendor: 'Anthropic' };
+}

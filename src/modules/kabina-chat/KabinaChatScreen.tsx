@@ -25,6 +25,7 @@ import { useFeedFollowsKeyboard } from '@/modules/kabina-chat/hooks/useFeedFollo
 import { useFeedWindow } from '@/modules/kabina-chat/hooks/useFeedWindow';
 import { useNewDialogDefaults } from '@/modules/kabina-chat/hooks/useNewDialogDefaults';
 import { useDialogLlmMove } from '@/modules/kabina-chat/hooks/useDialogLlmMove';
+import { llmNamesOfModel } from '@/shared/utils';
 import { useNewDialogShortcut } from '@/modules/kabina-chat/hooks/useNewDialogShortcut';
 import { useQueueItems } from '@/modules/kabina-chat/hooks/useQueueItems';
 import { useSessionArtifacts } from '@/modules/kabina-chat/hooks/useSessionArtifacts';
@@ -144,6 +145,8 @@ export default function KabinaChatScreen(props: KabinaChatScreenProps) {
     newSessionTrigger,
   });
   const { session: sessionState, composer, provider } = chat;
+  // Who answers in this dialog (its model): «Claude» or «DeepSeek» in the feed and the cards.
+  const llmNames = useMemo(() => llmNamesOfModel(provider.currentProviderModel), [provider.currentProviderModel]);
   // A new dialog starts from the Claude defaults in settings; the address tells it
   // apart from a session that is still being looked up.
   useNewDialogDefaults({
@@ -295,9 +298,9 @@ export default function KabinaChatScreen(props: KabinaChatScreenProps) {
   // the authors' message window counts thinking and folded subagent rows, so
   // its newest hundred could draw nothing at all.
   const feed = useMemo(
-    () => buildChatFeed(sessionState.chatMessages, now, { showThoughts }),
+    () => buildChatFeed(sessionState.chatMessages, now, { showThoughts, assistant: llmNames.assistant }),
     // `now` only refreshes «идёт m:ss» of running agents; rebuild once a second while a turn runs.
-    [sessionState.chatMessages, now, showThoughts],
+    [sessionState.chatMessages, now, showThoughts, llmNames.assistant],
   );
   const feedWindow = useFeedWindow({
     items: feed.items,
@@ -463,11 +466,14 @@ export default function KabinaChatScreen(props: KabinaChatScreenProps) {
   const hasSonnet = provider.currentProviderModelOptions.some((option) => option.value === 'sonnet');
   const isOnSonnet = /sonnet/i.test(provider.currentProviderModel || '');
   const { selectModel } = chat;
+  // Mirage: a dialog on DeepSeek says «DeepSeek» and has no Sonnet fallback (that would be another LLM).
+  const onDeepSeek = llmNames.assistant === 'DeepSeek';
   const feedActions = useMemo<FeedActions>(() => ({
     retry: () => sendLine('Продолжай — прошлый ответ оборвался ошибкой API.'),
     resume: (step: number) => sendLine(step > 0 ? `Продолжай с шага ${step} — я останавливал ход.` : 'Продолжай — я останавливал ход.'),
-    switchToSonnet: hasSonnet && !isOnSonnet ? () => void selectModel('sonnet') : null,
-  }), [hasSonnet, isOnSonnet, selectModel, sendLine]);
+    switchToSonnet: hasSonnet && !isOnSonnet && !onDeepSeek ? () => void selectModel('sonnet') : null,
+    names: llmNames,
+  }), [hasSonnet, isOnSonnet, llmNames, onDeepSeek, selectModel, sendLine]);
 
   // ⌘N / Ctrl+N — new dialog, only while the chat tab is on screen (not in Terminal / Files).
   useNewDialogShortcut(activeTab === 'chat', startNewDialog);
@@ -542,7 +548,7 @@ export default function KabinaChatScreen(props: KabinaChatScreenProps) {
   ].filter(Boolean).join(' · ');
   const percent = usage ? Math.round(usage.percentage) : null;
 
-  const decision = <DecisionCards requests={pendingRequests} onDecision={composer.handlePermissionDecision} isPhone={isPhone} />;
+  const decision = <DecisionCards requests={pendingRequests} onDecision={composer.handlePermissionDecision} isPhone={isPhone} assistant={llmNames.assistant} />;
 
   const feedBlock = (
     <FileLinkContext.Provider value={fileLinks}>

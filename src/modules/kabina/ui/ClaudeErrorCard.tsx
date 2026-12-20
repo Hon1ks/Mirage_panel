@@ -8,19 +8,23 @@ import { WarnTriangleIcon } from '@/modules/kabina/ui/KabinaIcons';
 /** What went wrong with the API call: an HTTP status (429, 500, 529…) or a dropped stream. */
 type ClaudeErrorKind = number | 'stream';
 
-/** Chip next to the title and the default explanation per kind (DarkStates E1). */
-function describe(kind: ClaudeErrorKind): { chip: string; reason: string } {
-  if (kind === 'stream') return { chip: 'поток оборвался', reason: 'Ответ Claude оборвался на середине — так бывает при сбоях сети между сервером и Anthropic.' };
-  if (kind === 529) return { chip: 'API 529 · перегружен', reason: 'Серверы Anthropic сейчас перегружены — ты ни при чём.' };
-  if (kind === 429) return { chip: 'API 429 · лимит запросов', reason: 'Anthropic просит притормозить: слишком много запросов подряд.' };
-  if (kind >= 500) return { chip: `API ${kind} · сбой сервера`, reason: 'На стороне Anthropic случился сбой — ты ни при чём.' };
-  return { chip: `API ${kind}`, reason: 'Anthropic вернул ошибку на запрос.' };
+/** Chip next to the title and the default explanation per kind (DarkStates E1); `vendor` — whose servers. */
+function describe(kind: ClaudeErrorKind, assistant: string, vendor: string): { chip: string; reason: string } {
+  if (kind === 'stream') return { chip: 'поток оборвался', reason: `Ответ ${assistant} оборвался на середине — так бывает при сбоях сети между сервером и ${vendor}.` };
+  if (kind === 529) return { chip: 'API 529 · перегружен', reason: `Серверы ${vendor} сейчас перегружены — ты ни при чём.` };
+  if (kind === 429) return { chip: 'API 429 · лимит запросов', reason: `${vendor} просит притормозить: слишком много запросов подряд.` };
+  if (kind >= 500) return { chip: `API ${kind} · сбой сервера`, reason: `На стороне ${vendor} случился сбой — ты ни при чём.` };
+  return { chip: `API ${kind}`, reason: `${vendor} вернул ошибку на запрос.` };
 }
 
 type ClaudeErrorCardProps = {
   /** HTTP status from the API, or `'stream'` for a dropped stream. */
   kind: ClaudeErrorKind;
-  /** Heading; «Claude не ответил» by default. */
+  /** Who answers: «Claude» (default) or «DeepSeek» — in the heading and the explanation. */
+  assistant?: string;
+  /** Whose servers answered with the error: «Anthropic» (default) or «DeepSeek». */
+  vendor?: string;
+  /** Heading; «<assistant> не ответил» by default. */
   title?: string;
   /** Overrides the default «why» sentence for the kind. */
   reason?: ReactNode;
@@ -48,7 +52,9 @@ type ClaudeErrorCardProps = {
  */
 export function ClaudeErrorCard({
   kind,
-  title = 'Claude не ответил',
+  assistant = 'Claude',
+  vendor = 'Anthropic',
+  title = `${assistant} не ответил`,
   reason,
   savedStep,
   retryAt = null,
@@ -59,7 +65,7 @@ export function ClaudeErrorCard({
   altAction,
   details,
 }: ClaudeErrorCardProps) {
-  const { chip, reason: defaultReason } = describe(kind);
+  const { chip, reason: defaultReason } = describe(kind, assistant, vendor);
   const detailsId = useId();
   // Whether the raw response is unfolded.
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);

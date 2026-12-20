@@ -21,6 +21,7 @@ import { useMirageSettingsView, useVoiceHotkey } from '@/shared/hooks/useMirageS
 import type { PermissionMode, SlashCommandPick } from '@/shared/types';
 import { readQueuedMessage } from '@/shared/chatDrafts';
 import { useEscapeLayer } from '@/shared/hooks/useEscapeLayer';
+import { llmNamesOfModel } from '@/shared/utils';
 
 type ChatController = ReturnType<typeof useChatController>;
 type DialogLlmMove = ReturnType<typeof useDialogLlmMove>;
@@ -200,6 +201,8 @@ export function KabinaComposer({ chat, isPhone, compact, projectId, onVoice, onP
     cancelEditMessage,
   } = composer;
   const isProcessing = session.isProcessing;
+  // Who answers in this dialog: «Сообщение DeepSeek» on a DeepSeek model.
+  const { assistant } = llmNamesOfModel(provider.currentProviderModel);
   const canSteer = provider.provider === 'claude';
   const isNow = steerMode === 'now' && canSteer;
   const { label: hotkeyLabel } = useVoiceHotkey();
@@ -336,9 +339,9 @@ export function KabinaComposer({ chat, isPhone, compact, projectId, onVoice, onP
     ? (isPhone ? 'Правка сообщения' : 'Исправь сообщение — оно заменит отправленное')
     : isPhone
       // One line on the phone: short enough never to wrap.
-      ? (!isProcessing ? 'Сообщение Claude' : isNow ? 'Вклинится в ход' : 'Уйдёт после хода')
+      ? (!isProcessing ? `Сообщение ${assistant}` : isNow ? 'Вклинится в ход' : 'Уйдёт после хода')
       : !isProcessing
-        ? 'Напиши Claude — «/» откроет команды'
+        ? `Напиши ${assistant} — «/» откроет команды`
         : isNow
           ? 'Напиши — сообщение вклинится в ход без остановки'
           : 'Напиши — отправится после хода';
@@ -371,7 +374,7 @@ export function KabinaComposer({ chat, isPhone, compact, projectId, onVoice, onP
 
   const textarea = (
     <div className="kbc-input-wrap">
-      <label htmlFor="kbc-msg" className="kb-sr">Сообщение Claude</label>
+      <label htmlFor="kbc-msg" className="kb-sr">Сообщение {assistant}</label>
       <textarea
         id="kbc-msg"
         ref={textareaRef}

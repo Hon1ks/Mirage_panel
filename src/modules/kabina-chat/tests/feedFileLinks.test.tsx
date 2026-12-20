@@ -68,7 +68,7 @@ function renderFeed(messages: ChatMessage[]) {
                 decision={null}
                 emptyHint=""
                 isProcessing={false}
-                actions={{ retry: () => undefined, resume: () => undefined, switchToSonnet: null }}
+                actions={{ retry: () => undefined, resume: () => undefined, switchToSonnet: null, names: { assistant: 'Claude', vendor: 'Anthropic' } }}
                 liveAgents={new Map()}
                 now={Date.parse(T)}
               />

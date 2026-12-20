@@ -13,8 +13,8 @@ beforeAll(() => setPanelTimeZone('Asia/Yekaterinburg'));
 afterAll(() => setPanelTimeZone(browserTimeZone()));
 afterEach(cleanup);
 
-function renderFeed(items: FeedItem[], isProcessing = false) {
-  const actions = { retry: vi.fn(), resume: vi.fn(), switchToSonnet: vi.fn() };
+function renderFeed(items: FeedItem[], isProcessing = false, names = { assistant: 'Claude', vendor: 'Anthropic' }) {
+  const actions = { retry: vi.fn(), resume: vi.fn(), switchToSonnet: vi.fn() as (() => void) | null, names };
   render(
     <ChatFeed
       items={items}
@@ -67,7 +67,14 @@ test('API failure: retries ran out → «Повторить сейчас» and �
   fireEvent.click(screen.getByRole('button', { name: 'Повторить сейчас' }));
   fireEvent.click(screen.getByRole('button', { name: 'Сменить модель на Sonnet' }));
   assert.equal(actions.retry.mock.calls.length, 1);
-  assert.equal(actions.switchToSonnet.mock.calls.length, 1);
+  assert.equal((actions.switchToSonnet as ReturnType<typeof vi.fn>).mock.calls.length, 1);
+});
+
+test('API failure in a DeepSeek dialog names DeepSeek, not Claude or Anthropic', () => {
+  renderFeed([{ kind: 'apiError', key: 'e', time: '14:30', at: Date.now(), error: 422, savedStep: 0, retry: null, details: 'API Error: 422' }], false, { assistant: 'DeepSeek', vendor: 'DeepSeek' });
+  assert.ok(screen.getByText('DeepSeek не ответил'));
+  assert.ok(screen.getByText('DeepSeek вернул ошибку на запрос.', { exact: false }));
+  assert.equal(screen.queryByText(/Anthropic|Claude/), null);
 });
 
 test('API failure while Claude Code retries: the countdown, no retry button', () => {
