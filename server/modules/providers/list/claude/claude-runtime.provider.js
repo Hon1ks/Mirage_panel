@@ -29,6 +29,7 @@ import {
   CLAUDE_ULTRACODE_EFFORT
 } from '@/modules/providers/list/claude/claude-models.provider.js';
 import { resolveClaudeCodeExecutablePath } from '@/shared/claude-cli-path.js';
+import { deepSeekService, isDeepSeekModel, toClaudeCodeDeepSeekModel } from '@/modules/deepseek/index.js';
 import {
   createNotificationEvent,
   notifyBackgroundWorkCompleted,
@@ -324,7 +325,11 @@ function mapCliOptionsToSDK(options = {}) {
 
   const sdkOptions = {};
 
-  sdkOptions.env = buildClaudeSdkEnv();
+  // Mirage: a DeepSeek model runs the same harness against DeepSeek's endpoint and key.
+  const runsOnDeepSeek = isDeepSeekModel(options.model);
+  sdkOptions.env = runsOnDeepSeek
+    ? deepSeekService.buildClaudeEnv(buildClaudeSdkEnv(), toClaudeCodeDeepSeekModel(options.model))
+    : buildClaudeSdkEnv();
 
   // Resolve the executable eagerly on Windows because the SDK uses raw child_process.spawn,
   // which does not reliably follow npm's shell wrappers like cross-spawn does.
@@ -376,7 +381,9 @@ function mapCliOptionsToSDK(options = {}) {
 
   sdkOptions.disallowedTools = settings.disallowedTools || [];
 
-  sdkOptions.model = options.model || CLAUDE_PREDEFINED_MODELS.DEFAULT;
+  sdkOptions.model = runsOnDeepSeek
+    ? toClaudeCodeDeepSeekModel(options.model)
+    : options.model || CLAUDE_PREDEFINED_MODELS.DEFAULT;
 
   applyClaudeEffort(sdkOptions, resolveClaudeEffort(
     sdkOptions.model,
@@ -1581,6 +1588,14 @@ async function queryClaudeSDK(command, options = {}, ws, context) {
     // would keep a mode the user just took back, so the caller starts a fresh
     // process with the new options instead.
     const applyLiveTurnOptions = async (nextOptions) => {
+      // Mirage: Claude ↔ DeepSeek changes the endpoint and key, which a live process cannot
+      // take — the turn goes to a fresh process started with the new environment. A turn
+      // that names no model keeps the process's, so only a named one can switch.
+      const namesModel = typeof nextOptions.model === 'string' && nextOptions.model.trim();
+      if (namesModel && isDeepSeekModel(nextOptions.model) !== isDeepSeekModel(sdkOptions.model)) {
+        return false;
+      }
+      // Throws when the options are unusable (a removed DeepSeek key, say); the caller reports it.
       const next = mapCliOptionsToSDK({ ...nextOptions, providerSessionId, effortModels });
       const control = async (what, method, argument) => {
         if (typeof queryInstance[method] !== 'function') {

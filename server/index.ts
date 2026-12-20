@@ -61,6 +61,7 @@ import { agentsLiveRoutes, initializeAgentsLive } from './modules/agents-live/in
 import { contextUsageRoutes } from './modules/context-usage/index.js';
 import { calendarRoutes, calendarService, googleCalendarSync } from './modules/calendar/index.js';
 import { applyStoredMirageRuntimeSettings, mirageSettingsRoutes } from './modules/mirage-settings/index.js';
+import { deepSeekRoutes } from './modules/deepseek/index.js';
 import {
     closeScheduledMessageDispatcher,
     initializeScheduledMessageDispatcher,
@@ -248,6 +249,7 @@ app.use('/api/context', authenticateToken, contextUsageRoutes);
 app.use('/api/calendar', authenticateToken, calendarRoutes);
 // Mirage settings screen: safe keys of ~/.claude/settings.json and panel preferences (protected)
 app.use('/api/mirage-settings', authenticateToken, mirageSettingsRoutes);
+app.use('/api/deepseek', authenticateToken, deepSeekRoutes);
 
 // Agent API Routes (uses API key authentication)
 app.use('/api/agent', agentRoutes);

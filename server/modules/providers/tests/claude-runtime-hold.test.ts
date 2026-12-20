@@ -707,6 +707,26 @@ test('a live turn waits for its option changes before its message goes in', asyn
   });
 });
 
+test('a turn switched to a DeepSeek model goes to a fresh process, not setModel', async () => {
+  // Mirage: the endpoint and key differ, and a live process cannot take a new environment.
+  process.env.DEEPSEEK_API_KEY = 'sk-test-0000000000abcd';
+  try {
+    await withHeldRun(async ({ first, second, next, secondQueries, secondSent }) => {
+      const secondRun = next('Continue on DeepSeek', { model: 'deepseek-flash' });
+      await waitFor(() => secondQueries() === 1);
+      assert.equal(first.prompts.length, 1, 'nothing is written into the Claude process');
+      assert.deepEqual(first.controls.filter(([name]) => name === 'setModel'), []);
+      second.emit(init());
+      second.emit(result());
+      await waitFor(() => completes(secondSent) === 1);
+      second.end();
+      await secondRun;
+    });
+  } finally {
+    delete process.env.DEEPSEEK_API_KEY;
+  }
+});
+
 test('a stricter permission mode the live process refuses sends the turn to a fresh process', async () => {
   await withHeldRun(async ({ first, second, next, secondQueries, secondSent }) => {
     first.failingControls.add('setPermissionMode');
