@@ -75,6 +75,7 @@ function buildDefaults(env: NodeJS.ProcessEnv): DatabaseSettings {
     home: { widgets: WIDGET_IDS.map((id) => ({ id, enabled: DEFAULT_WIDGETS_ON.includes(id) })) },
     appearance: { theme: 'cabin', density: 'normal', showThoughts: true },
     profile: { displayName: '', timeZone: '' },
+    llm: { provider: 'claude', deepseekModel: 'deepseek-v4-pro' },
   };
 }
 
@@ -98,6 +99,10 @@ const clockTime: LeafRule = (value, field) => {
 };
 const modelId: LeafRule = (value, field) => {
   if (typeof value !== 'string' || !/^[A-Za-z0-9._[\]-]{1,80}$/.test(value)) throw invalid(field, 'идентификатор модели (opus, sonnet, haiku или полный id)');
+  return value;
+};
+const deepseekModelId: LeafRule = (value, field) => {
+  if (typeof value !== 'string' || !/^deepseek-[A-Za-z0-9._-]{1,70}$/.test(value)) throw invalid(field, 'модель DeepSeek (deepseek-…)');
   return value;
 };
 const minutes: LeafRule = (value, field) => {
@@ -176,6 +181,7 @@ const PATCH_SCHEMA: Schema = {
   home: { widgets },
   appearance: { theme: oneOf('cabin', 'light'), density: oneOf('normal', 'compact'), showThoughts: boolean },
   profile: { displayName, timeZone },
+  llm: { provider: oneOf('claude', 'deepseek'), deepseekModel: deepseekModelId },
 };
 
 /** Validates `patch` against the schema and returns the cleaned copy. */

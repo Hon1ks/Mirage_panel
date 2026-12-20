@@ -325,6 +325,16 @@ export const api = {
     update: (patchBody: unknown) => patch('/api/mirage-settings', patchBody),
   },
 
+  // Mirage: DeepSeek as the LLM behind Claude Code — the key (checked by DeepSeek before it
+  // is saved; only its last four characters come back), its models and the balance.
+  deepseek: {
+    status: () => get('/api/deepseek'),
+    saveKey: (key: string) => put('/api/deepseek/key', { key }),
+    removeKey: () => del('/api/deepseek/key'),
+    models: () => get('/api/deepseek/models'),
+    balance: () => get('/api/deepseek/balance'),
+  },
+
   // Protected endpoints
   // config endpoint removed - no longer needed (frontend uses window.location)
   // After the projectName → projectId migration the path/query identifier is

@@ -176,6 +176,20 @@ test('«Как тебя называть» is stored trimmed, empty by default, 
   });
 });
 
+test('new dialogs run on Claude by default; DeepSeek takes only a deepseek-* model', async () => {
+  await withSettings(EXISTING, async ({ service }) => {
+    assert.deepEqual((await service.getSettings()).settings.llm, { provider: 'claude', deepseekModel: 'deepseek-v4-pro' });
+    const view = await service.updateSettings({ llm: { provider: 'deepseek', deepseekModel: 'deepseek-flash' } });
+    assert.deepEqual(view.settings.llm, { provider: 'deepseek', deepseekModel: 'deepseek-flash' });
+    for (const llm of [{ provider: 'openai' }, { deepseekModel: 'opus' }, { deepseekModel: 'deepseek-$(id)' }]) {
+      await assert.rejects(
+        service.updateSettings({ llm }),
+        (error: unknown) => error instanceof AppError && error.code === 'MIRAGE_SETTINGS_INVALID',
+      );
+    }
+  });
+});
+
 test('keys inherited from Object.prototype are refused, not stored or run as rules', async () => {
   await withSettings(EXISTING, async ({ service, stored }) => {
     for (const patch of [

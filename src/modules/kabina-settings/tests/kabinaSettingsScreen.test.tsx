@@ -197,4 +197,47 @@ describe('KabinaSettingsScreen', () => {
     fireEvent.click((await screen.findAllByRole('button', { name: 'Открыть' }))[0]);
     expect(await screen.findByRole('dialog')).toHaveProperty('textContent', 'classic agents');
   });
+
+  it('deepseek: DeepSeek is locked until a key is saved; the saved key shows only its last four characters', async () => {
+    const fetchMock = stubApi();
+    const baseFetch = fetchMock.getMockImplementation()!;
+    let saved = false;
+    fetchMock.mockImplementation(async (url: string, init?: RequestInit) => {
+      const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      if (url === '/api/deepseek') return json({ success: true, data: { configured: saved, keyHint: saved ? 'abcd' : null, fromEnv: false } });
+      if (url === '/api/deepseek/key' && init?.method === 'PUT') {
+        saved = true;
+        return json({ success: true, data: { configured: true, keyHint: 'abcd', models: [
+          { id: 'deepseek-v4-pro', contextWindow: 1048576, vision: false },
+          { id: 'deepseek-flash', contextWindow: 1048576, vision: true },
+        ] } });
+      }
+      if (url === '/api/deepseek/models') return json({ success: true, data: { models: [
+        { id: 'deepseek-v4-pro', contextWindow: 1048576, vision: false },
+        { id: 'deepseek-flash', contextWindow: 1048576, vision: true },
+      ] } });
+      if (url === '/api/deepseek/balance') return json({ success: true, data: { balance: { available: true, currency: 'USD', total: '12.5' } } });
+      return baseFetch(url, init);
+    });
+    renderAt('deepseek');
+
+    const field = await screen.findByPlaceholderText('sk-…');
+    fireEvent.click(screen.getByRole('radio', { name: /DeepSeek/ }));
+    expect(fetchMock.mock.calls.some(([url, init]) => url === '/api/mirage-settings' && init?.method === 'PATCH')).toBe(false);
+
+    fireEvent.change(field, { target: { value: 'sk-test-1234567890abcd' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
+    expect(await screen.findByText('…abcd')).toBeTruthy();
+    expect(screen.queryByPlaceholderText('sk-…')).toBeNull();
+    const put = fetchMock.mock.calls.find(([url]) => url === '/api/deepseek/key');
+    expect(JSON.parse(String(put?.[1]?.body))).toEqual({ key: 'sk-test-1234567890abcd' });
+    expect(await screen.findByText(/12,50 \$/)).toBeTruthy();
+    expect(screen.getByRole('radio', { name: /deepseek-flash.*ВИДИТ КАРТИНКИ/ })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('radio', { name: /^DeepSeek/ }));
+    await waitFor(() => {
+      const patch = fetchMock.mock.calls.find(([url, init]) => url === '/api/mirage-settings' && init?.method === 'PATCH');
+      expect(JSON.parse(String(patch?.[1]?.body))).toEqual({ llm: { provider: 'deepseek' } });
+    });
+  });
 });

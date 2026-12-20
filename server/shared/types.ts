@@ -2904,6 +2904,11 @@ export type MirageSettings = {
   /** «Как тебя называть» (Аккаунт): the home greeting's name; '' — from the login when it is a Russian name. */
   /** `timeZone`: IANA zone for every panel clock, calendar and Telegram time; '' — the server's own (review). */
   profile: { displayName: string; timeZone: string };
+  /**
+   * Whose LLM new dialogs run on: `claude` (the subscription) or `deepseek` (Claude Code
+   * against DeepSeek's API with `deepseekModel`). A dialog keeps the model it was started on.
+   */
+  llm: { provider: 'claude' | 'deepseek'; deepseekModel: string };
 };
 
 /** `GET/PATCH /api/mirage-settings` response. */

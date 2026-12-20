@@ -2791,7 +2791,24 @@ export type MirageSettings = {
   /** «Как тебя называть» (Аккаунт): the home greeting's name; '' — from the login when it is a Russian name. */
   /** `timeZone`: IANA zone for every panel clock, calendar and Telegram time; '' — the server's own (review). */
   profile: { displayName: string; timeZone: string };
+  /**
+   * Whose LLM new dialogs run on: `claude` (the subscription) or `deepseek` (Claude Code
+   * against DeepSeek's API with `deepseekModel`). A dialog keeps the model it was started on.
+   */
+  llm: { provider: LlmProvider; deepseekModel: string };
 };
+
+/** The two LLM sources the panel can run Claude Code on; `deepseek` also turns the Kabina blue. */
+export type LlmProvider = 'claude' | 'deepseek';
+
+/** `GET /api/deepseek`: whether a key is saved and its last four characters (the key itself never comes back). */
+export type DeepSeekStatus = { configured: boolean; keyHint: string | null; fromEnv: boolean };
+
+/** One model of DeepSeek's catalog; `vision` — it reads attached images (screenshots). */
+export type DeepSeekModel = { id: string; contextWindow: number | null; vision: boolean };
+
+/** `GET /api/deepseek/balance`; null when there is no key or DeepSeek does not say. */
+export type DeepSeekBalance = { available: boolean; currency: string; total: string } | null;
 
 /** `GET/PATCH /api/mirage-settings` response. */
 export type MirageSettingsView = {

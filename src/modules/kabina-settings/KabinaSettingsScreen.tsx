@@ -11,6 +11,7 @@ import { useAccountSecurity } from '@/modules/kabina-settings/hooks/useAccountSe
 import { useMirageSettings } from '@/modules/kabina-settings/hooks/useMirageSettings';
 import AccountSection from '@/modules/kabina-settings/sections/AccountSection';
 import ClaudeSection from '@/modules/kabina-settings/sections/ClaudeSection';
+import DeepSeekSection from '@/modules/kabina-settings/sections/DeepSeekSection';
 import HomeSection from '@/modules/kabina-settings/sections/HomeSection';
 import MoreSection from '@/modules/kabina-settings/sections/MoreSection';
 import NotifySection from '@/modules/kabina-settings/sections/NotifySection';
@@ -18,7 +19,7 @@ import PluginsSection from '@/modules/kabina-settings/sections/PluginsSection';
 import ThemeSection from '@/modules/kabina-settings/sections/ThemeSection';
 import VoiceSection from '@/modules/kabina-settings/sections/VoiceSection';
 
-type SectionId = 'claude' | 'voice' | 'home' | 'notify' | 'account' | 'plugins' | 'theme' | 'more';
+type SectionId = 'claude' | 'voice' | 'home' | 'notify' | 'account' | 'plugins' | 'theme' | 'more' | 'deepseek';
 
 const SECTIONS: Array<{ id: SectionId; name: string; title: string; desc: string }> = [
   { id: 'claude', name: 'Claude', title: 'Claude', desc: 'Как Claude работает по умолчанию: права, модель, фоновые задачи и что делать с сообщением посреди хода.' },
@@ -29,6 +30,7 @@ const SECTIONS: Array<{ id: SectionId; name: string; title: string; desc: string
   { id: 'plugins', name: 'Плагины', title: 'Плагины', desc: 'Свои вкладки и виджеты. Включаются без перезапуска панели.' },
   { id: 'theme', name: 'Тема', title: 'Тема', desc: 'Как выглядит панель.' },
   { id: 'more', name: 'Ещё', title: 'Ещё', desc: 'MCP, провайдеры, git-учётка и остальное из классических настроек.' },
+  { id: 'deepseek', name: 'DeepSeek', title: 'DeepSeek', desc: 'Тот же Claude Code, но модель — от DeepSeek: ключ API, режим новых диалогов и модель.' },
 ];
 
 /** Old section names (the authors' tabs, ПЛАН-КАБИНА links) that land on a Kabina section. */
@@ -67,6 +69,8 @@ function SectionIcon({ id }: { id: SectionId }) {
       return <svg {...common}><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>;
     case 'plugins':
       return <svg {...common} strokeLinecap="round"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4" /></svg>;
+    case 'deepseek':
+      return <svg {...common} strokeLinecap="round" strokeLinejoin="round"><path d="M3 13c3-1 5-5 9-5s6 3 9 2c-1 5-5 9-10 9-4 0-7-3-8-6z" /><circle cx="15.5" cy="12" r="0.9" fill="currentColor" /></svg>;
     case 'theme':
       return <svg {...common}><circle cx="12" cy="12" r="9" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" fillOpacity="0.35" /></svg>;
     default:
@@ -164,8 +168,9 @@ export default function KabinaSettingsScreen({ section, renderClassic }: KabinaS
       plugins: `${plugins.filter((plugin) => plugin.enabled).length} из ${plugins.length} включены`,
       theme: `${settings.appearance.theme === 'light' ? 'Светлая (скоро)' : 'Кабина'} · ${settings.appearance.density === 'compact' ? 'компактная' : 'обычная'}`,
       more: 'MCP, git · классика',
+      deepseek: settings.llm?.provider === 'deepseek' ? `включён · ${settings.llm.deepseekModel}` : 'выключен · Claude',
     }
-    : { claude: '…', voice: '…', home: '…', notify: '…', account: '…', plugins: '…', theme: '…', more: 'MCP, git · классика' };
+    : { claude: '…', voice: '…', home: '…', notify: '…', account: '…', plugins: '…', theme: '…', more: 'MCP, git · классика', deepseek: '…' };
 
   const savedClock = clockOf(view?.savedAt ?? null);
   const savedText = saveState === 'error'
@@ -216,6 +221,9 @@ export default function KabinaSettingsScreen({ section, renderClassic }: KabinaS
     content = <VoiceSection settings={settings.voice} update={update} />;
   } else if (current === 'home') {
     content = <HomeSection settings={settings.home} update={update} />;
+  } else if (current === 'deepseek') {
+    // A server from before DeepSeek sends no `llm`: Claude, as there.
+    content = <DeepSeekSection settings={settings.llm ?? { provider: 'claude', deepseekModel: 'deepseek-v4-pro' }} update={update} />;
   } else if (current === 'notify') {
     content = <NotifySection settings={settings.notifications} update={update} />;
   } else {
