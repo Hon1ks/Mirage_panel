@@ -16,12 +16,14 @@ import {
 import ChatStatusLine from '@/modules/kabina-chat/ChatStatusLine';
 import type { QueueView, TurnView, TurnWork } from '@/modules/kabina-chat/ChatStatusLine';
 import { rememberQueuedPart } from '@/modules/kabina-chat/hooks/useQueueItems';
+import type { useDialogLlmMove } from '@/modules/kabina-chat/hooks/useDialogLlmMove';
 import { useMirageSettingsView, useVoiceHotkey } from '@/shared/hooks/useMirageSettingsView';
 import type { PermissionMode, SlashCommandPick } from '@/shared/types';
 import { readQueuedMessage } from '@/shared/chatDrafts';
 import { useEscapeLayer } from '@/shared/hooks/useEscapeLayer';
 
 type ChatController = ReturnType<typeof useChatController>;
+type DialogLlmMove = ReturnType<typeof useDialogLlmMove>;
 
 /** The four modes of the DarkChat «ПРАВА» segment, in the mock-up's order and words. */
 const PERMISSION_SEGMENTS: Array<{ id: PermissionMode; label: string; hint: string }> = [
@@ -126,6 +128,8 @@ type KabinaComposerProps = {
   agentsCount: number;
   /** The turn's plan and background jobs (the status line's «план / фон» chip). */
   work?: TurnWork;
+  /** Mirage: moving the open dialog between Claude and DeepSeek, shared with the phone's model menu. */
+  llmMove?: DialogLlmMove;
 };
 
 /**
@@ -158,7 +162,7 @@ function PhoneComposerMic({ onVoice }: { onVoice: () => void }) {
  * action goes through the authors' composer state, so steering, the queue and
  * stopping behave exactly as in the classic chat.
  */
-export function KabinaComposer({ chat, isPhone, compact, projectId, onVoice, onPanelAction, turn, queue, agentsCount, work }: KabinaComposerProps) {
+export function KabinaComposer({ chat, isPhone, compact, projectId, onVoice, onPanelAction, turn, queue, agentsCount, work, llmMove }: KabinaComposerProps) {
   const { composer, provider, session } = chat;
   const {
     input,
@@ -505,6 +509,7 @@ export function KabinaComposer({ chat, isPhone, compact, projectId, onVoice, onP
       chat={chat}
       toggleRef={modelButtonRef}
       onClose={() => setIsModelOpen(false)}
+      llmMove={llmMove}
     />
   );
 
@@ -633,7 +638,7 @@ export function KabinaComposer({ chat, isPhone, compact, projectId, onVoice, onP
             aria-expanded={isModelOpen}
             onClick={() => setIsModelOpen((open) => !open)}
           >
-            <span>{modelLabel}</span>
+            <span>{llmMove?.movingTo ? 'Сжимаю…' : modelLabel}</span>
             {effort && (
               <span className="kb-m" style={{ fontSize: 10, color: 'var(--kb-mute)' }}>
                 {isTight ? '' : 'effort '}{effort === 'default' ? 'авто' : effort}
@@ -766,14 +771,18 @@ const EFFORT_HINTS: Record<string, string> = {
  * provider's models as a compact list. Opens UP from the composer (it sits at the bottom),
  * no taller than the room above it, scrolling inside; `inline` — inside the phone context sheet.
  */
-export function ModelMenu({ chat, onClose, inline = false, toggleRef }: {
+export function ModelMenu({ chat, onClose, inline = false, toggleRef, llmMove }: {
   chat: ChatController;
   onClose: () => void;
   inline?: boolean;
   /** The button that opens the menu: pressing it again closes the menu through the button alone. */
   toggleRef?: RefObject<HTMLElement>;
+  /** Mirage: moving an open dialog between Claude and DeepSeek (compact first, then switch). */
+  llmMove?: DialogLlmMove;
 }) {
   const { provider } = chat;
+  // A model of the other LLM picked in an open dialog: the menu asks before compacting and moving.
+  const [moveCandidate, setMoveCandidate] = useState<{ value: string; label: string } | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   // The room above the composer (px) the drop-up may take; null until measured.
   const [maxHeight, setMaxHeight] = useState<number | null>(null);
@@ -865,6 +874,32 @@ export function ModelMenu({ chat, onClose, inline = false, toggleRef }: {
           </div>
         </>
       )}
+      {moveCandidate && llmMove && (
+        <div className="kbc-llm-move" role="group" aria-label={`Перенести диалог на ${russianModelLabel(moveCandidate.label)}`}>
+          <span className="kbc-pop-cap kb-m">ПЕРЕНЕСТИ ДИАЛОГ</span>
+          <p className="kbc-llm-move-text">
+            Другая модель не прочитает историю как есть. Сначала текущая сожмёт диалог в краткое резюме
+            (/compact), потом он продолжится на {russianModelLabel(moveCandidate.label)}.
+            {chat.session.isProcessing ? ' Дождитесь конца хода.' : ''}
+          </p>
+          <div className="kbc-llm-move-actions">
+            <button
+              type="button"
+              className="kb-btn kb-pri"
+              disabled={chat.session.isProcessing}
+              onClick={() => {
+                if (llmMove.moveTo(moveCandidate.value)) {
+                  setMoveCandidate(null);
+                  onClose();
+                }
+              }}
+            >
+              Сжать и перенести
+            </button>
+            <button type="button" className="kb-btn kb-ghost" onClick={() => setMoveCandidate(null)}>Отмена</button>
+          </div>
+        </div>
+      )}
       <span className="kbc-pop-cap kb-m">МОДЕЛЬ{provider.providerModelsLoading ? ' · гружу…' : ''}</span>
       {provider.currentProviderModelOptions.map((option) => {
         const description = russianModelDescription(option.description);
@@ -878,6 +913,10 @@ export function ModelMenu({ chat, onClose, inline = false, toggleRef }: {
             data-active={option.value === provider.currentProviderModel ? '' : undefined}
             title={option.description}
             onClick={() => {
+              if (llmMove?.crossesLlm(option.value)) {
+                setMoveCandidate({ value: option.value, label: option.label });
+                return;
+              }
               void chat.selectModel(option.value);
               if (!inline) onClose();
             }}

@@ -124,7 +124,7 @@
 }
 
 .kp-field:focus-within {
-  box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.1);
+  box-shadow: 0 0 0 4px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.1);
 }
 
 .kp-field input {
@@ -224,7 +224,7 @@
 
 .kp-sugg:hover {
   background-color: #24221e;
-  border-color: rgba(255, 106, 43, 0.35);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.35);
 }
 
 .kp-sugg-label {
@@ -292,8 +292,8 @@
 }
 
 .kp-wstar[aria-pressed='true'] {
-  background: rgba(255, 106, 43, 0.08);
-  border-color: rgba(255, 106, 43, 0.45);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.08);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
 }
 
 .kp-wstar-text {

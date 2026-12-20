@@ -24,6 +24,7 @@ import { readChatView, useChatViewMemory } from '@/modules/kabina-chat/hooks/use
 import { useFeedFollowsKeyboard } from '@/modules/kabina-chat/hooks/useFeedFollowsKeyboard';
 import { useFeedWindow } from '@/modules/kabina-chat/hooks/useFeedWindow';
 import { useNewDialogDefaults } from '@/modules/kabina-chat/hooks/useNewDialogDefaults';
+import { useDialogLlmMove } from '@/modules/kabina-chat/hooks/useDialogLlmMove';
 import { useNewDialogShortcut } from '@/modules/kabina-chat/hooks/useNewDialogShortcut';
 import { useQueueItems } from '@/modules/kabina-chat/hooks/useQueueItems';
 import { useSessionArtifacts } from '@/modules/kabina-chat/hooks/useSessionArtifacts';
@@ -150,6 +151,8 @@ export default function KabinaChatScreen(props: KabinaChatScreenProps) {
     isNewDialog: !session && !/\/s\//.test(location.pathname),
     dialogKey: `${project.projectId}:${newSessionTrigger}`,
   });
+  // Claude ↔ DeepSeek in an open dialog: compact first, then switch (the composer and the phone menu).
+  const llmMove = useDialogLlmMove(chat);
   const sessionId = chat.activeSessionId;
   // «Классика»: this dialog in the authors' interface, where the file tree works as in CloudCLI.
   const classicPath = sessionId ? `/classic/session/${encodeURIComponent(sessionId)}` : '/classic';
@@ -716,6 +719,7 @@ export default function KabinaChatScreen(props: KabinaChatScreenProps) {
         {bigSessionNotice && <div className="kbc-pbig">{bigSessionNotice}</div>}
         <KabinaComposer
           chat={chat}
+          llmMove={llmMove}
           isPhone
           compact={false}
           projectId={project.projectId}
@@ -801,7 +805,7 @@ export default function KabinaChatScreen(props: KabinaChatScreenProps) {
                     <span className="kb-m" style={{ flex: 1, fontSize: 11, color: 'var(--kb-mute)' }}>{modelMeta.replace(effort, `effort ${effort}`)}</span>
                     <ChevronDown size={14} />
                   </button>
-                  {isPhoneModelOpen && <ModelMenu chat={chat} inline onClose={() => setIsPhoneModelOpen(false)} />}
+                  {isPhoneModelOpen && <ModelMenu chat={chat} inline llmMove={llmMove} onClose={() => setIsPhoneModelOpen(false)} />}
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                   <h3 className="kbc-h kb-m">КЛАССИКА</h3>
@@ -890,6 +894,7 @@ export default function KabinaChatScreen(props: KabinaChatScreenProps) {
               {bigSessionNotice}
               <KabinaComposer
                 chat={chat}
+                llmMove={llmMove}
                 isPhone={false}
                 compact={isArtifactView || isContextView}
                 projectId={project.projectId}

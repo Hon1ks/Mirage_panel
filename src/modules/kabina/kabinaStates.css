@@ -133,7 +133,7 @@
 
 .kb-limitcard[data-tone='stop'] {
   background: var(--kb-wait-bg);
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 .kb-limitcard-head {
@@ -495,7 +495,7 @@ button.kb-bypass-mode {
 }
 
 .kb-bypass-mode[data-active] {
-  background: rgba(255, 106, 43, 0.14);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.14);
   color: var(--kb-signal-text);
 }
 
@@ -563,10 +563,10 @@ button.kb-bypass-mode {
   display: flex;
   flex-direction: column;
   background: var(--kb-wait-bg);
-  border: 1px solid rgba(255, 106, 43, 0.55);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
   border-radius: 6px;
   overflow: hidden;
-  box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.06);
+  box-shadow: 0 0 0 4px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.06);
 }
 
 .kb-perm-stripe {
@@ -691,7 +691,7 @@ button.kb-bypass-mode {
 }
 
 .kb-perm-line[data-kind='del'] {
-  background: rgba(255, 106, 43, 0.08);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.08);
 }
 
 .kb-perm-n {
@@ -762,7 +762,7 @@ button.kb-bypass-mode {
 
 /* DarkChat: the plate in the chat feed is a size larger than the DarkStates sample. */
 .kb-perm[data-variant='chat'] {
-  box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.06);
+  box-shadow: 0 0 0 4px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.06);
 }
 
 .kb-perm[data-variant='chat'] .kb-perm-body {

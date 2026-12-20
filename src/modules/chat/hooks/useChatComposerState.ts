@@ -1545,6 +1545,14 @@ export function useChatComposerState({
     if (send) handleSubmitRef.current?.(createFakeSubmitEvent());
   }, [setInput]);
 
+  // Mirage: sends `text` as if it was typed and sent — «/compact» before a dialog moves to
+  // another LLM (kabina-chat). Replaces the draft; the ref is set first, as for a transcript.
+  const submitText = useCallback((text: string) => {
+    setInput(text);
+    inputValueRef.current = text;
+    handleSubmitRef.current?.(createFakeSubmitEvent());
+  }, [setInput]);
+
   useEffect(() => {
     inputValueRef.current = input;
   }, [input]);
@@ -2059,6 +2067,7 @@ export function useChatComposerState({
     editQueuedDraft,
     deleteQueuedDraft,
     handleVoiceTranscript,
+    submitText,
     handleInputChange,
     handleKeyDown,
     handlePaste,

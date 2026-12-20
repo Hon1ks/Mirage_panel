@@ -159,8 +159,8 @@
 }
 
 .kp-search:focus-within {
-  border-color: rgba(255, 106, 43, 0.55);
-  box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.08);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
+  box-shadow: 0 0 0 4px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.08);
 }
 
 .kp-search input {
@@ -221,7 +221,7 @@
 }
 
 .kp-seg[aria-pressed='true'] {
-  background: rgba(255, 106, 43, 0.14);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.14);
   color: var(--kb-signal-text);
 }
 
@@ -261,7 +261,7 @@
 .kp-ghost:hover,
 .kp-ib:hover {
   color: var(--kb-signal-text) !important;
-  border-color: rgba(255, 106, 43, 0.5) !important;
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5) !important;
 }
 
 .kp-ib {
@@ -325,14 +325,14 @@
 }
 
 .kp-btn[data-tone='out'] {
-  border-color: rgba(255, 106, 43, 0.55);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
   color: var(--kb-signal-text);
   font-weight: 500;
   transition: transform 0.15s ease-out, background-color 0.2s ease;
 }
 
 .kp-btn[data-tone='out']:hover {
-  background-color: rgba(255, 106, 43, 0.12);
+  background-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.12);
 }
 
 .kp-btn[data-tone='out']:active {
@@ -642,7 +642,7 @@
 
 .kp-menu-btn[aria-expanded='true'] {
   background: #24221e;
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 .kp-menu {
@@ -721,7 +721,7 @@
   box-sizing: border-box;
   padding: 0 10px;
   background: var(--kb-bg);
-  border: 1px solid rgba(255, 106, 43, 0.6);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.6);
   border-radius: 4px;
   outline: none;
   color: var(--kb-text);
@@ -780,7 +780,7 @@
 }
 
 .kp-tile:hover {
-  border-color: rgba(255, 106, 43, 0.45);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
   background-color: var(--kb-hover);
   transform: translateY(-2px);
 }
@@ -801,7 +801,7 @@
 
 .kp-tile[data-wait] {
   background: var(--kb-wait-bg);
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 .kp-tile-top {

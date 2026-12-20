@@ -67,7 +67,7 @@ export default function VoiceSection({ settings, update }: VoiceSectionProps) {
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14 }}>
             {recording ? (
-              <span className="kb-fadein" role="status" style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 10, padding: '0 16px', border: '1px dashed rgba(255,106,43,0.55)', borderRadius: 6, fontSize: 14, color: '#FF8A55' }}>
+              <span className="kb-fadein" role="status" style={{ minHeight: 44, display: 'inline-flex', alignItems: 'center', gap: 10, padding: '0 16px', border: '1px dashed rgba(var(--kb-signal-rgb, 255, 106, 43),0.55)', borderRadius: 6, fontSize: 14, color: '#FF8A55' }}>
                 <span className="kb-led kb-led-wait" style={{ borderRadius: '50%', transform: 'none' }} />
                 Нажми новое сочетание…
               </span>

@@ -19,7 +19,7 @@ const MINOR_TICKS = ticks(5, 47, 50);
 const MAJOR_TICKS = ticks(25, 45, 51.5);
 const TRACK_DASH = `${SWEEP.toFixed(2)} ${CIRCUMFERENCE.toFixed(2)}`;
 
-const TONE_COLORS = { signal: '#FF6A2B', sand: '#D9A35B', brick: '#E9805E', sage: '#9CC49A' } as const;
+const TONE_COLORS = { signal: 'var(--kb-signal, #ff6a2b)', sand: '#D9A35B', brick: '#E9805E', sage: '#9CC49A' } as const;
 
 type GaugeDialProps = {
   /** 0..1; null draws an empty dial (no arc). */

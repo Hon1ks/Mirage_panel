@@ -37,7 +37,7 @@ function MiniMic({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <span className="kb-vo-ph-minimic">
       <svg className="kb-voice-ring" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true">
-        <circle cx="36" cy="36" r="34" fill="none" stroke="rgba(255,106,43,0.6)" strokeWidth="3" strokeDasharray="1 5.1" />
+        <circle cx="36" cy="36" r="34" fill="none" stroke="rgba(var(--kb-signal-rgb, 255, 106, 43),0.6)" strokeWidth="3" strokeDasharray="1 5.1" />
       </svg>
       <button className="kb-voice kb-press" type="button" aria-label={label} onPointerDown={primeMicrophone} onClick={onClick}>
         <MicGlyph size={23} />
@@ -175,7 +175,7 @@ export function VoicePhone({ flow, context, projects, onClose }: VoicePhoneProps
               <button className="kb-vo-ph-side" type="button" onClick={onClose}>Отмена</button>
               <span className="kb-vo-ph-mic">
                 <svg className="kb-voice-ring" width="108" height="108" viewBox="0 0 108 108" aria-hidden="true">
-                  <circle cx="54" cy="54" r="52" fill="none" stroke="rgba(255,106,43,0.7)" strokeWidth="3.5" strokeDasharray="1 7.17" />
+                  <circle cx="54" cy="54" r="52" fill="none" stroke="rgba(var(--kb-signal-rgb, 255, 106, 43),0.7)" strokeWidth="3.5" strokeDasharray="1 7.17" />
                 </svg>
                 <button
                   className="kb-voice kb-press"

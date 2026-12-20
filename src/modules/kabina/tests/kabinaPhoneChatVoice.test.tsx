@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useEffect } from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import { afterEach, beforeEach, test, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, test, vi } from 'vitest';
 
 import { useKabinaVoiceControl } from '@/modules/kabina/context/KabinaVoiceContext';
 import { HOLD_MS, usePressOrHold } from '@/modules/kabina/hooks/usePressOrHold';
@@ -62,6 +62,11 @@ async function renderPhoneChat() {
     await new Promise((resolve) => setTimeout(resolve, 0));
   });
 }
+
+// The whole Kabina loads on the first import: done here, it does not eat the first test's 5 s.
+beforeAll(async () => {
+  await import('@/modules/kabina');
+}, 30_000);
 
 beforeEach(() => {
   Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: vi.fn(async () => ({ getTracks: () => [] })) } });

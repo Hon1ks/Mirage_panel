@@ -202,7 +202,7 @@
 
 .kbc-split:hover::before,
 .kbc-split[data-dragging]::before {
-  background: rgba(255, 106, 43, 0.45);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
 }
 
 .kbc-split-handle {
@@ -230,7 +230,7 @@
 
 .kbc-split-handle:hover,
 .kbc-split[data-dragging] .kbc-split-handle {
-  border-color: rgba(255, 106, 43, 0.6);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.6);
   background: #1f1813;
 }
 
@@ -281,7 +281,7 @@
 
 .kbc-split-step:hover:not(:disabled) {
   color: var(--kb-signal-text);
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 .kbc-split-step:disabled {
@@ -393,7 +393,7 @@
   bottom: -11px;
   height: 2px;
   background: var(--kb-signal);
-  box-shadow: 0 0 10px rgba(255, 106, 43, 0.5);
+  box-shadow: 0 0 10px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 /* Narrower computers: clock and tab words give way in turn. */
@@ -454,7 +454,7 @@
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 106, 43, 0.45);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
   border-radius: 3px;
   font-size: 10.5px;
   font-weight: 600;
@@ -648,7 +648,7 @@
   display: grid;
   place-items: center;
   background: var(--kb-panel);
-  border: 1px solid rgba(255, 106, 43, 0.4);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.4);
   border-radius: 6px;
   font-size: 16px;
   font-weight: 600;
@@ -776,7 +776,7 @@
 
 .kbc-new:hover {
   color: var(--kb-signal-text);
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 .kbc-sessions {
@@ -805,7 +805,7 @@
 
 .kbc-srow[data-current] {
   background: var(--kb-wait-bg);
-  border-color: rgba(255, 106, 43, 0.4);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.4);
 }
 
 .kbc-srow-link {
@@ -873,7 +873,7 @@
 }
 
 .kbc-dots:hover {
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
   color: var(--kb-signal-text);
 }
 
@@ -927,7 +927,7 @@
   box-sizing: border-box;
   padding: 0 10px;
   background: var(--kb-bg);
-  border: 1px solid rgba(255, 106, 43, 0.55);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
   border-radius: 4px;
   color: var(--kb-text);
   font-size: 14px;
@@ -1006,7 +1006,7 @@
 
 .kbc-now:hover {
   color: var(--kb-signal-text) !important;
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 .kbc-now b {
@@ -1052,7 +1052,7 @@
 
 .kbc-older:hover {
   color: var(--kb-signal-text);
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 .kbc-you {
@@ -1122,7 +1122,7 @@
   align-items: center;
   gap: 6px;
   padding: 3px 7px;
-  border: 1px solid rgba(255, 106, 43, 0.45);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
   border-radius: 3px;
   color: var(--kb-signal-text);
   letter-spacing: 0.12em;
@@ -1247,7 +1247,7 @@
 .kbc-md blockquote {
   margin: 0 0 10px;
   padding-left: 12px;
-  border-left: 2px solid rgba(255, 106, 43, 0.45);
+  border-left: 2px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
   color: var(--kb-soft);
 }
 
@@ -1448,7 +1448,7 @@ div.kbc-step-row {
 
 .kbc-step-row .kbc-path:hover {
   text-decoration-style: solid;
-  text-decoration-color: rgba(255, 106, 43, 0.7);
+  text-decoration-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.7);
 }
 
 /* Путь к файлу в ленте: открывает файл в Файлах */
@@ -1463,7 +1463,7 @@ div.kbc-step-row {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
-  text-decoration-color: rgba(255, 106, 43, 0.7);
+  text-decoration-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.7);
 }
 
 .kbc-path:focus-visible {
@@ -1704,7 +1704,7 @@ div.kbc-step-row {
 }
 
 .kbc-artcard[data-open] {
-  border-color: rgba(255, 106, 43, 0.45);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
 }
 
 .kbc-art-ico {
@@ -1713,8 +1713,8 @@ div.kbc-step-row {
   flex: none;
   display: grid;
   place-items: center;
-  background: rgba(255, 106, 43, 0.08);
-  border: 1px solid rgba(255, 106, 43, 0.3);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.08);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.3);
   border-radius: 4px;
   color: var(--kb-signal);
 }
@@ -1753,11 +1753,11 @@ div.kbc-step-row {
 
 .kbc-btn-sm:hover {
   color: var(--kb-signal-text);
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 .kbc-btn-sm[aria-pressed='true'] {
-  background: rgba(255, 106, 43, 0.14);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.14);
   color: var(--kb-signal-text);
 }
 
@@ -1772,10 +1772,10 @@ div.kbc-step-row {
   display: flex;
   flex-direction: column;
   background: var(--kb-wait-bg);
-  border: 1px solid rgba(255, 106, 43, 0.55);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
   border-radius: 6px;
   overflow: hidden;
-  box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.06);
+  box-shadow: 0 0 0 4px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.06);
 }
 
 .kbc-decision-stripe {
@@ -1886,7 +1886,7 @@ div.kbc-step-row {
   height: 6px;
   border-radius: 50%;
   background: var(--kb-signal);
-  box-shadow: 0 0 0 3px rgba(255, 106, 43, 0.16);
+  box-shadow: 0 0 0 3px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.16);
 }
 
 .kbc-bgwork-text {
@@ -1962,8 +1962,8 @@ div.kbc-step-row {
 }
 
 .kbc-option[aria-pressed='true'] {
-  background: rgba(255, 106, 43, 0.14);
-  border-color: rgba(255, 106, 43, 0.55);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.14);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
   color: var(--kb-signal-text);
 }
 
@@ -2115,8 +2115,8 @@ div.kbc-step-row {
   align-items: center;
   gap: 7px;
   padding: 0 9px 0 10px;
-  background: rgba(255, 106, 43, 0.1);
-  border: 1px solid rgba(255, 106, 43, 0.38);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.1);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.38);
   border-radius: 6px;
   color: var(--kb-signal-text);
   font-size: 12.5px;
@@ -2128,8 +2128,8 @@ div.kbc-step-row {
 
 .kbc-sl-queue:hover,
 .kbc-sl-queue[aria-expanded='true'] {
-  background: rgba(255, 106, 43, 0.18);
-  border-color: rgba(255, 106, 43, 0.6);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.18);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.6);
 }
 
 .kbc-sl-queue:active {
@@ -2262,12 +2262,12 @@ div.kbc-step-row {
 }
 
 .kbc-composer:focus-within {
-  border-color: rgba(255, 106, 43, 0.55);
-  box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.08), 0 14px 36px rgba(0, 0, 0, 0.4);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
+  box-shadow: 0 0 0 4px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.08), 0 14px 36px rgba(0, 0, 0, 0.4);
 }
 
 .kbc-composer[data-drag] {
-  border-color: rgba(255, 106, 43, 0.8);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.8);
   border-style: dashed;
 }
 
@@ -2312,7 +2312,7 @@ div.kbc-step-row {
 }
 
 .kbc-seg > button[aria-pressed='true'] {
-  background: rgba(255, 106, 43, 0.14);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.14);
   color: var(--kb-signal-text);
 }
 
@@ -2546,7 +2546,7 @@ div.kbc-step-row {
 
 .kbc-model:hover {
   color: var(--kb-signal-text);
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 /* «Модель и effort» opens UP from the composer (it sits at the bottom of the screen), no wider
@@ -2573,6 +2573,38 @@ div.kbc-step-row {
    (flex items shrink by default — the model rows used to be squeezed to half a line). */
 .kbc-model-menu > * {
   flex-shrink: 0;
+}
+
+/* «Перенести диалог»: модель другого LLM в открытом диалоге — сначала /compact, потом смена */
+.kbc-llm-move {
+  margin: 2px 4px 8px;
+  padding-bottom: 10px;
+  border: 1px solid rgba(var(--kb-signal-rgb), 0.45);
+  border-radius: 6px;
+  background: rgba(var(--kb-signal-rgb), 0.06);
+}
+
+.kbc-llm-move-text {
+  margin: 0;
+  padding: 0 10px 10px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--kb-soft);
+  text-wrap: pretty;
+}
+
+.kbc-llm-move-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 10px;
+}
+
+.kbc-llm-move-actions .kb-btn {
+  min-height: 36px;
+  padding: 0 14px;
+  font-size: 13.5px;
+  border-radius: 6px;
 }
 
 /* Effort: a grid of equal cells — seven levels never ride over one another. */
@@ -2609,7 +2641,7 @@ div.kbc-step-row {
 }
 
 .kbc-effort > button[aria-pressed='true'] {
-  background: rgba(255, 106, 43, 0.14);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.14);
   color: var(--kb-signal-text);
 }
 
@@ -2647,7 +2679,7 @@ div.kbc-step-row {
 
 /* The chosen model: the whole row lit, a signal tick on its left edge. */
 .kbc-model-item[data-active] {
-  background-color: rgba(255, 106, 43, 0.1);
+  background-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.1);
 }
 
 .kbc-model-item[data-active]::before {
@@ -2762,7 +2794,7 @@ div.kbc-step-row {
 }
 
 .kbc-ib:hover {
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
   color: var(--kb-signal-text);
 }
 
@@ -2789,7 +2821,7 @@ div.kbc-step-row {
 
 .kbc-send:hover {
   background-color: var(--kb-signal-hover);
-  box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.18);
+  box-shadow: 0 0 0 4px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.18);
 }
 
 .kbc-send:active {
@@ -2848,7 +2880,7 @@ div.kbc-step-row {
 }
 
 .kbc-attach[data-error] {
-  border-color: rgba(255, 106, 43, 0.55);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
   color: var(--kb-signal-text);
 }
 
@@ -3245,7 +3277,7 @@ div.kbc-step-row {
   box-sizing: border-box;
   padding: 0 10px;
   background: var(--kb-bg);
-  border: 1px solid rgba(255, 106, 43, 0.55);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
   border-radius: 4px;
   color: var(--kb-text);
   font-size: 14px;
@@ -3648,7 +3680,7 @@ button.kbc-crow[aria-expanded='true'] .kbc-chev {
 
 .kbc-empty-retry:hover {
   color: var(--kb-signal-text);
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 /* Панель артефакта */
@@ -3692,7 +3724,7 @@ button.kbc-crow[aria-expanded='true'] .kbc-chev {
 
 .kbc-art-pick:hover {
   color: var(--kb-signal-text);
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 .kbc-art-pick > span {
@@ -3747,7 +3779,7 @@ button.kbc-crow[aria-expanded='true'] .kbc-chev {
 }
 
 .kbc-art-ib[aria-pressed='true'] {
-  background: rgba(255, 106, 43, 0.14);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.14);
   color: var(--kb-signal-text);
 }
 
@@ -3770,7 +3802,7 @@ button.kbc-crow[aria-expanded='true'] .kbc-chev {
 
 .kbc-share:hover {
   background-color: var(--kb-signal-hover);
-  box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.18);
+  box-shadow: 0 0 0 4px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.18);
 }
 
 .kbc-share:active {
@@ -3822,8 +3854,8 @@ button.kbc-crow[aria-expanded='true'] .kbc-chev {
   align-items: center;
   gap: 10px;
   padding: 9px 12px;
-  background: rgba(255, 106, 43, 0.06);
-  border: 1px dashed rgba(255, 106, 43, 0.45);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.06);
+  border: 1px dashed rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
   border-radius: 4px;
   font-size: 13px;
   color: var(--kb-soft);
@@ -3992,8 +4024,8 @@ button.kbc-crow[aria-expanded='true'] .kbc-chev {
 }
 
 .kbc-ctxbtn[aria-expanded='true'] {
-  background: rgba(255, 106, 43, 0.14);
-  border-color: rgba(255, 106, 43, 0.55);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.14);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
 }
 
 .kbc-phone .kbc-log {
@@ -4138,7 +4170,7 @@ button.kbc-crow[aria-expanded='true'] .kbc-chev {
 }
 
 .kbc-phone .kbc-composer:focus-within {
-  box-shadow: 0 0 0 3px rgba(255, 106, 43, 0.08);
+  box-shadow: 0 0 0 3px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.08);
 }
 
 /* The one line: clip · field · mic · send, bottoms aligned so a growing field keeps the
@@ -4190,7 +4222,7 @@ button.kbc-crow[aria-expanded='true'] .kbc-chev {
 
 .kbc-pmic:active {
   transform: scale(0.92);
-  background: rgba(255, 106, 43, 0.12);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.12);
 }
 
 /* Round send: an orange disc with the arrow (or the queue lines after the turn). */
@@ -4206,7 +4238,7 @@ button.kbc-crow[aria-expanded='true'] .kbc-chev {
 }
 
 .kbc-send.kbc-psend[aria-disabled='true'] {
-  background: rgba(255, 106, 43, 0.14);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.14);
   color: var(--kb-signal-text);
 }
 
@@ -4247,7 +4279,7 @@ button.kbc-crow[aria-expanded='true'] .kbc-chev {
   display: grid;
   place-items: center;
   cursor: pointer;
-  box-shadow: 0 0 0 1px rgba(255, 140, 90, 0.7), 0 10px 36px rgba(255, 106, 43, 0.3);
+  box-shadow: 0 0 0 1px rgba(255, 140, 90, 0.7), 0 10px 36px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.3);
   transition: transform 0.2s ease;
 }
 
@@ -4331,7 +4363,7 @@ button.kbc-crow[aria-expanded='true'] .kbc-chev {
 }
 
 .kbc-perm-grid > button[aria-pressed='true'] {
-  background: rgba(255, 106, 43, 0.14);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.14);
   color: var(--kb-signal-text);
 }
 
@@ -4586,7 +4618,7 @@ html[data-kb-keyboard] .kbc-pcomposer {
 }
 
 .kbn-search:focus-within {
-  border-bottom-color: rgba(255, 106, 43, 0.38);
+  border-bottom-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.38);
 }
 
 .kbn-search input {
@@ -4682,7 +4714,7 @@ html[data-kb-keyboard] .kbc-pcomposer {
 }
 
 .kbn-tab:focus-visible {
-  outline: 1px solid rgba(255, 106, 43, 0.6);
+  outline: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.6);
   outline-offset: -4px;
   border-radius: 6px;
 }
@@ -4772,12 +4804,12 @@ html[data-kb-keyboard] .kbc-pcomposer {
 
 .kbn-row[data-current] {
   background: var(--kb-wait-bg);
-  border-color: rgba(255, 106, 43, 0.36);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.36);
   color: var(--kb-text);
 }
 
 .kbn-row[data-current][data-active] {
-  border-color: rgba(255, 106, 43, 0.6);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.6);
 }
 
 .kbn-srow-text {
@@ -4878,7 +4910,7 @@ html[data-kb-keyboard] .kbc-pcomposer {
 
 .kbn-mark[data-status='run'],
 .kbn-mark[data-status='wait'] {
-  border-color: rgba(255, 106, 43, 0.45);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
   color: var(--kb-signal);
 }
 
@@ -4886,7 +4918,7 @@ html[data-kb-keyboard] .kbc-pcomposer {
   flex: none;
   margin-left: 8px;
   padding: 2px 6px;
-  border: 1px solid rgba(255, 106, 43, 0.4);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.4);
   border-radius: 3px;
   font-size: 9.5px;
   letter-spacing: 0.12em;
@@ -4966,7 +4998,7 @@ html[data-kb-keyboard] .kbc-pcomposer {
 }
 
 .kbn-dots:hover {
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
   color: var(--kb-signal-text);
 }
 
@@ -5051,7 +5083,7 @@ html[data-kb-keyboard] .kbc-pcomposer {
 }
 
 .kbn[data-phone] .kbn-search:focus-within {
-  border-color: rgba(255, 106, 43, 0.45);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
 }
 
 .kbn[data-phone] .kbn-search input {
@@ -5139,7 +5171,7 @@ html[data-kb-keyboard] .kbc-pcomposer {
 
 .kbc-hcrumb:focus-visible,
 .kbc-htitle:focus-visible {
-  outline: 1px solid rgba(255, 106, 43, 0.7);
+  outline: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.7);
   outline-offset: 2px;
 }
 
@@ -5169,7 +5201,7 @@ html[data-kb-keyboard] .kbc-pcomposer {
 
 .kbc-agent[data-state='run'] {
   border-left-color: var(--kb-signal);
-  background: linear-gradient(90deg, rgba(255, 106, 43, 0.05), transparent 46%), var(--kb-well);
+  background: linear-gradient(90deg, rgba(var(--kb-signal-rgb, 255, 106, 43), 0.05), transparent 46%), var(--kb-well);
 }
 
 .kbc-agent[data-state='done'] {
@@ -5242,7 +5274,7 @@ html[data-kb-keyboard] .kbc-pcomposer {
 .kbc-agent-model[data-family='opus'],
 .kbc-agent-model[data-family='fable'] {
   color: var(--kb-signal-text);
-  border-color: rgba(255, 106, 43, 0.45);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
 }
 
 .kbc-agent-model[data-family='sonnet'] {
@@ -5385,7 +5417,7 @@ html[data-kb-keyboard] .kbc-pcomposer {
 
 .kbc-todo-mark[data-status='in_progress'] {
   border-color: var(--kb-signal);
-  background: rgba(255, 106, 43, 0.16);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.16);
 }
 
 .kbc-todo-mark[data-status='in_progress']::after {
@@ -5516,7 +5548,7 @@ html[data-kb-keyboard] .kbc-pcomposer {
   box-sizing: border-box;
   border: 1.5px solid var(--kb-signal);
   border-radius: 2px;
-  background: rgba(255, 106, 43, 0.16);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.16);
 }
 
 .kbc-sl-plan[data-done] .kbc-sl-planbox {
@@ -5679,7 +5711,7 @@ html[data-kb-keyboard] .kbc-pcomposer {
 
 .kbn-del:hover,
 .kbn-del[data-asking] {
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
   color: var(--kb-signal-text);
 }
 

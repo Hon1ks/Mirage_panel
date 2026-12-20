@@ -139,7 +139,7 @@ export default function HomeSection({ settings, update }: HomeSectionProps) {
           <span className="kb-m" style={{ fontSize: 9.5, letterSpacing: '0.16em', color: '#948C7E' }}>СВОДКА · ВСЕГДА СВЕРХУ</span>
           {enabled.map((widget, index) => (
             <div key={widget.id} className="kb-fadein" style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: WIDGETS[widget.id].height, padding: '0 12px', background: '#1A1916', border: '1px solid rgba(255,236,210,0.1)', borderRadius: 4 }}>
-              <span className="kb-m" style={{ fontSize: 10, color: '#FF6A2B' }}>{pad2(index + 1)}</span>
+              <span className="kb-m" style={{ fontSize: 10, color: 'var(--kb-signal, #ff6a2b)' }}>{pad2(index + 1)}</span>
               <span style={{ fontSize: 13, color: '#EDE6DA' }}>{WIDGETS[widget.id].name}</span>
               <span style={{ flex: 1, height: 1, background: 'repeating-linear-gradient(90deg, rgba(255,236,210,0.18) 0 2px, transparent 2px 6px)' }} />
             </div>

@@ -49,10 +49,10 @@ export default function ThemeSection({ settings, update }: ThemeSectionProps) {
                 <span style={{ height: 12, width: '52%', background: theme.ink, borderRadius: 1 }} />
                 <span style={{ display: 'flex', gap: 6 }}>
                   <span style={{ flex: 1, height: 44, background: theme.card, border: `1px solid ${theme.line}`, borderRadius: 3, display: 'flex', alignItems: 'flex-end', padding: 6, boxSizing: 'border-box' }}>
-                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#FF6A2B' }} />
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--kb-signal, #ff6a2b)' }} />
                   </span>
-                  <span style={{ flex: 1, height: 44, background: theme.card, border: '1px solid #FF6A2B', borderRadius: 3, display: 'flex', alignItems: 'flex-end', padding: 6, boxSizing: 'border-box' }}>
-                    <span style={{ width: 6, height: 6, background: '#FF6A2B', transform: 'rotate(45deg)' }} />
+                  <span style={{ flex: 1, height: 44, background: theme.card, border: '1px solid var(--kb-signal, #ff6a2b)', borderRadius: 3, display: 'flex', alignItems: 'flex-end', padding: 6, boxSizing: 'border-box' }}>
+                    <span style={{ width: 6, height: 6, background: 'var(--kb-signal, #ff6a2b)', transform: 'rotate(45deg)' }} />
                   </span>
                   <span style={{ flex: 1, height: 44, background: theme.card, border: `1px solid ${theme.line}`, borderRadius: 3 }} />
                 </span>

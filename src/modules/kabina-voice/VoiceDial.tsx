@@ -82,7 +82,7 @@ export function VoiceDial({ elapsedMs, levels, state }: DialProps) {
             cy="140"
             r="116"
             fill="none"
-            stroke="#FF6A2B"
+            stroke="var(--kb-signal, #ff6a2b)"
             strokeWidth="4"
             strokeDasharray={ARC_LENGTH}
             strokeDashoffset={(ARC_LENGTH * (1 - progress)).toFixed(1)}
@@ -99,7 +99,7 @@ export function VoiceDial({ elapsedMs, levels, state }: DialProps) {
           </g>
           <g className="kb-vo-hand" style={{ transform: `rotate(${(progress * 360).toFixed(1)}deg)` }}>
             <path d="M140 140 L140 30" stroke="#FF8A55" strokeWidth="1.4" strokeLinecap="round" />
-            <circle cx="140" cy="30" r="2.5" fill="#FF6A2B" />
+            <circle cx="140" cy="30" r="2.5" fill="var(--kb-signal, #ff6a2b)" />
           </g>
           <circle cx="140" cy="140" r="86" fill="#12110F" stroke="rgba(255,236,210,0.12)" strokeWidth="1" />
         </svg>
@@ -149,7 +149,7 @@ export function PhoneVoiceDial({ elapsedMs, levels, state }: DialProps) {
       <svg width="264" height="264" viewBox="0 0 264 264" aria-hidden="true">
         <path d={dim} fill="none" stroke="rgba(255,236,210,0.2)" strokeWidth="1.4" strokeLinecap="round" />
         <path d={dimMajor} fill="none" stroke="rgba(255,236,210,0.42)" strokeWidth="1.8" strokeLinecap="round" />
-        <path d={lit} fill="none" stroke="#FF6A2B" strokeWidth="1.8" strokeLinecap="round" />
+        <path d={lit} fill="none" stroke="var(--kb-signal, #ff6a2b)" strokeWidth="1.8" strokeLinecap="round" />
         <circle cx="132" cy="132" r="98" fill="#161512" stroke="rgba(255,236,210,0.1)" strokeWidth="1" />
         <circle cx="132" cy="132" r="88" fill="none" stroke="rgba(255,236,210,0.05)" strokeWidth="1" strokeDasharray="2 4" />
         <g fill="#948C7E" fontFamily="Martian Mono, monospace" fontSize="9" textAnchor="middle">

@@ -135,7 +135,7 @@ export default function ArtifactPanel({
             aria-current={current}
             className="kbc-menu-item"
             data-active={current ? '' : undefined}
-            style={current ? { background: 'rgba(255,106,43,0.14)' } : undefined}
+            style={current ? { background: 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.14)' } : undefined}
             onClick={() => {
               setIsMenuOpen(false);
               onPick(item.artifactId);
@@ -230,7 +230,7 @@ export default function ArtifactPanel({
             type="button"
             className="kb-btn kb-ghost kbc-pfull-comment"
             aria-pressed={isCommenting}
-            style={isCommenting ? { background: 'rgba(255,106,43,0.14)', color: 'var(--kb-signal-text)', borderColor: 'rgba(255,106,43,0.55)' } : undefined}
+            style={isCommenting ? { background: 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.14)', color: 'var(--kb-signal-text)', borderColor: 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.55)' } : undefined}
             onClick={toggleComment}
           >
             <CommentIcon size={16} strokeWidth={1.7} />
@@ -242,7 +242,7 @@ export default function ArtifactPanel({
           </button>
           <span className="kbc-pvoice" style={{ width: 66, height: 66 }}>
             <svg className="kbc-ring" width="66" height="66" viewBox="0 0 66 66" aria-hidden="true">
-              <circle cx="33" cy="33" r="31" fill="none" stroke="rgba(255,106,43,0.6)" strokeWidth="3" strokeDasharray="1 5.01" />
+              <circle cx="33" cy="33" r="31" fill="none" stroke="rgba(var(--kb-signal-rgb, 255, 106, 43),0.6)" strokeWidth="3" strokeDasharray="1 5.01" />
             </svg>
             <button type="button" style={{ width: 52, height: 52 }} onClick={onVoice} aria-label="Спросить про артефакт голосом">
               <MicIcon size={22} strokeWidth={1.8} />

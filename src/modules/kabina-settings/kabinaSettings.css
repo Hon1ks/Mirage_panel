@@ -170,7 +170,7 @@
 }
 
 .kb-set-navitem[aria-current='page'] .kb-set-navicon {
-  border-color: rgba(255, 106, 43, 0.45);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
   color: var(--kb-signal-text);
 }
 
@@ -261,7 +261,7 @@
 
 .kb-set-saved[data-state='error'] {
   color: var(--kb-signal-text);
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
   cursor: pointer;
 }
 
@@ -387,12 +387,12 @@
 }
 
 .kb-set-card:hover {
-  border-color: rgba(255, 106, 43, 0.4);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.4);
 }
 
 .kb-set-card[aria-checked='true'] {
-  background: rgba(255, 106, 43, 0.06);
-  border-color: rgba(255, 106, 43, 0.5);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.06);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 .kb-set-radio {
@@ -440,7 +440,7 @@
 
 .kb-set-iconbtn:hover {
   color: var(--kb-signal-text);
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 .kb-set-iconbtn:disabled {
@@ -450,7 +450,7 @@
 
 .kb-danger:hover {
   color: var(--kb-signal-text) !important;
-  border-color: rgba(255, 106, 43, 0.5) !important;
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5) !important;
 }
 
 .kb-set-keycap {
@@ -484,8 +484,8 @@
 
 /* Канал включён — плитка оранжевая, как у включённого плагина. */
 .kb-set-mono-badge[data-on] {
-  color: #ff8a55;
-  border-color: rgba(255, 106, 43, 0.45);
+  color: var(--kb-signal-text, #ff8a55);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
 }
 
 /* Строка канала (04.1): ~93px, как в макете. */
@@ -580,12 +580,12 @@
 }
 
 .kb-set-field:focus {
-  border-color: rgba(255, 106, 43, 0.55);
-  box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.08);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
+  box-shadow: 0 0 0 4px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.08);
 }
 
 .kb-set-field[aria-invalid='true'] {
-  border-color: rgba(255, 106, 43, 0.6);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.6);
 }
 
 .kb-set-fieldlabel {
@@ -648,12 +648,12 @@
 }
 
 .kb-set-theme:hover {
-  border-color: rgba(255, 106, 43, 0.4);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.4);
 }
 
 .kb-set-theme[aria-checked='true'] {
-  border-color: rgba(255, 106, 43, 0.55);
-  box-shadow: 0 0 0 3px rgba(255, 106, 43, 0.1);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
+  box-shadow: 0 0 0 3px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.1);
 }
 
 .kb-set-qr {

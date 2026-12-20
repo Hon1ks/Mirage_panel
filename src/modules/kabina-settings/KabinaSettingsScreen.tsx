@@ -276,7 +276,7 @@ export default function KabinaSettingsScreen({ section, renderClassic }: KabinaS
         <div className="kb-rise kb-set-head">
           <div style={{ flex: '1 1 420px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <span className="kb-m" style={{ fontSize: 10, letterSpacing: '0.22em', color: '#948C7E' }}>
-              <span style={{ color: '#FF6A2B' }}>{pad2(headIndex)}</span> / НАСТРОЙКИ
+              <span style={{ color: 'var(--kb-signal, #ff6a2b)' }}>{pad2(headIndex)}</span> / НАСТРОЙКИ
             </span>
             <h1 className="kb-t kb-set-title">{head.title}</h1>
             <p className="kb-set-lead">{head.desc}</p>

@@ -207,7 +207,7 @@ export default function SlashCommandMenu({ query, projectId, onPick, onClose, se
                         else setSelectedName(entry.name);
                       }}
                     >
-                      <svg className="kbm-ptr" width="7" height="10" viewBox="0 0 7 10" aria-hidden="true"><path d="M0 0l7 5-7 5z" fill="#FF6A2B" /></svg>
+                      <svg className="kbm-ptr" width="7" height="10" viewBox="0 0 7 10" aria-hidden="true"><path d="M0 0l7 5-7 5z" fill="var(--kb-signal, #ff6a2b)" /></svg>
                       <span className="kbm-icon" aria-hidden="true">
                         {isSkill(entry) ? <SkillIcon /> : <span className="kb-m" style={{ fontSize: 12, lineHeight: 1 }}>/</span>}
                       </span>

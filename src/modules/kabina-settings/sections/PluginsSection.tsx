@@ -80,7 +80,7 @@ export default function PluginsSection({ onConfigure }: PluginsSectionProps) {
                 <span
                   className="kb-m kb-set-mono-badge"
                   aria-hidden="true"
-                  style={{ fontSize: 11, color: on ? (warn ? '#D9A35B' : '#FF8A55') : '#948C7E', borderColor: on ? (warn ? 'rgba(217,163,91,0.45)' : 'rgba(255,106,43,0.4)') : 'rgba(255,236,210,0.12)' }}
+                  style={{ fontSize: 11, color: on ? (warn ? '#D9A35B' : '#FF8A55') : '#948C7E', borderColor: on ? (warn ? 'rgba(217,163,91,0.45)' : 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.4)') : 'rgba(255,236,210,0.12)' }}
                 >
                   {monogram(plugin.name)}
                 </span>

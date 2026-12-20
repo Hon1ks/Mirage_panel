@@ -20,7 +20,7 @@ type CommandPreviewProps = {
   onChoose: (value: string) => void;
 };
 
-const SEGMENT_COLORS = ['var(--kb-signal)', 'rgba(255,106,43,0.55)', 'rgba(255,106,43,0.3)', 'var(--kb-sand)', '#7A7266', '#5E584F'];
+const SEGMENT_COLORS = ['var(--kb-signal)', 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.55)', 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.3)', 'var(--kb-sand)', '#7A7266', '#5E584F'];
 
 const MODEL_NOTES: Record<string, string> = {
   opus: 'выводы, архитектура, дизайн',

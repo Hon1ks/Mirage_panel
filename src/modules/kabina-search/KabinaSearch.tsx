@@ -264,7 +264,7 @@ export default function KabinaSearch({ onClose, projects }: KabinaSearchProps) {
       <div className="kb-modal-frame kbs-frame">
         <section className="kb-modal kb-bz kb-pop kbs-panel" role="dialog" aria-modal="true" aria-label="Поиск по всей панели">
           <div className="kbs-head">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF6A2B" strokeWidth="1.7" aria-hidden="true" style={{ flex: 'none' }}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--kb-signal, #ff6a2b)" strokeWidth="1.7" aria-hidden="true" style={{ flex: 'none' }}>
               <circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" />
             </svg>
             <label htmlFor="kbs-q" className="kb-sr">Искать проекты, диалоги, файлы, команды и действия</label>
@@ -367,7 +367,7 @@ export default function KabinaSearch({ onClose, projects }: KabinaSearchProps) {
                         }}
                         onDoubleClick={() => openRow(row)}
                       >
-                        <svg className="kbs-ptr" width="7" height="10" viewBox="0 0 7 10" aria-hidden="true"><path d="M0 0l7 5-7 5z" fill="#FF6A2B" /></svg>
+                        <svg className="kbs-ptr" width="7" height="10" viewBox="0 0 7 10" aria-hidden="true"><path d="M0 0l7 5-7 5z" fill="var(--kb-signal, #ff6a2b)" /></svg>
                         <span className="kbs-icon" aria-hidden="true"><RowIcon kind={row.kind} /></span>
                         <span className="kbs-row-text">
                           <span className="kbs-row-line">

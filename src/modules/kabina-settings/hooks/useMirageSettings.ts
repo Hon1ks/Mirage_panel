@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { api, readApiJson } from '@/shared/api';
-import { publishMirageSettingsView } from '@/shared/hooks/useMirageSettingsView';
+import { publishMirageSettingsView, useMirageSettingsView } from '@/shared/hooks/useMirageSettingsView';
 import type { MirageSettings, MirageSettingsPatch, MirageSettingsView } from '@/shared/types';
 
 /** How long «СОХРАНЕНО · ТОЛЬКО ЧТО» stays before it settles to the time. */
@@ -38,6 +38,13 @@ export function useMirageSettings() {
   const freshTimer = useRef<number | null>(null);
   // Saves run one after another so a slow answer never overwrites a newer change.
   const queue = useRef<Promise<void>>(Promise.resolve());
+  // The copy this screen last published, told apart from one saved elsewhere (the header's
+  // «CLAUDE / DEEPSEEK» switch), which this screen then shows too.
+  const publishedRef = useRef<MirageSettingsView | null>(null);
+  const sharedView = useMirageSettingsView();
+  useEffect(() => {
+    if (sharedView && sharedView !== publishedRef.current) setView(sharedView);
+  }, [sharedView]);
 
   // The route wraps the view in the `{ success, data }` envelope.
   useEffect(() => {
@@ -47,6 +54,7 @@ export function useMirageSettings() {
         const { data: next } = await readApiJson<{ data: MirageSettingsView }>(await api.mirageSettings.get());
         if (!cancelled) {
           setView(next);
+          publishedRef.current = next;
           publishMirageSettingsView(next);
         }
       } catch (error) {
@@ -71,6 +79,7 @@ export function useMirageSettings() {
         const { data: next } = await readApiJson<{ data: MirageSettingsView }>(await api.mirageSettings.update(patch));
         setView(next);
         // The shell (voice hotkey) and the chat (Claude defaults) read the shared copy.
+        publishedRef.current = next;
         publishMirageSettingsView(next);
         setSaveError(null);
         setSaveState('fresh');

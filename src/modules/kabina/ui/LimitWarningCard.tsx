@@ -24,7 +24,7 @@ type LimitWarningCardProps = {
  */
 export function LimitWarningCard({ warning, primaryAction, secondaryAction }: LimitWarningCardProps) {
   const isStop = warning.tone === 'stop';
-  const color = isStop ? '#FF6A2B' : '#D9A35B';
+  const color = isStop ? 'var(--kb-signal, #ff6a2b)' : '#D9A35B';
   const labelColor = isStop ? (warning.share >= 1 ? '#FF8A55' : '#EDE6DA') : '#D9A35B';
   return (
     <div className="kb-limitcard" data-tone={warning.tone} role={warning.share >= 1 ? 'alert' : 'status'}>

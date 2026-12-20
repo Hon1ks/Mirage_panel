@@ -88,8 +88,8 @@ export function GripIcon() {
 export function ClaudeMark() {
   return (
     <svg width="13" height="13" viewBox="0 0 26 26" fill="none" aria-hidden="true">
-      <circle cx="13" cy="13" r="11" stroke="#FF6A2B" strokeWidth="2" />
-      <path d="M2 15h22" stroke="#FF6A2B" strokeWidth="2.4" />
+      <circle cx="13" cy="13" r="11" stroke="var(--kb-signal, #ff6a2b)" strokeWidth="2" />
+      <path d="M2 15h22" stroke="var(--kb-signal, #ff6a2b)" strokeWidth="2.4" />
     </svg>
   );
 }

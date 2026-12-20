@@ -156,7 +156,7 @@ export default function ClaudeSection({ settings, update, runsAsRoot, showThough
                       flex: 1,
                       height: 3,
                       borderRadius: 1,
-                      background: index < (effortIndex + 1) * 2 ? (effortIndex >= 3 ? '#FF6A2B' : '#B3AA9B') : 'rgba(255,236,210,0.1)',
+                      background: index < (effortIndex + 1) * 2 ? (effortIndex >= 3 ? 'var(--kb-signal, #ff6a2b)' : '#B3AA9B') : 'rgba(255,236,210,0.1)',
                       transition: 'background-color 0.2s ease',
                     }}
                   />
@@ -215,7 +215,7 @@ export default function ClaudeSection({ settings, update, runsAsRoot, showThough
                         className="kb-seg kb-m"
                         aria-pressed={on}
                         onClick={() => patch({ silenceCeilingMin: minutes })}
-                        style={{ minHeight: 36, minWidth: 48, padding: '0 10px', background: on ? 'rgba(255,106,43,0.14)' : 'transparent', border: `1px solid ${on ? 'rgba(255,106,43,0.5)' : 'rgba(255,236,210,0.1)'}`, fontSize: 12, color: on ? '#FF8A55' : '#B3AA9B' }}
+                        style={{ minHeight: 36, minWidth: 48, padding: '0 10px', background: on ? 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.14)' : 'transparent', border: `1px solid ${on ? 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.5)' : 'rgba(255,236,210,0.1)'}`, fontSize: 12, color: on ? '#FF8A55' : '#B3AA9B' }}
                       >
                         {minutes}
                       </button>
@@ -226,8 +226,8 @@ export default function ClaudeSection({ settings, update, runsAsRoot, showThough
               <div aria-hidden="true" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                 <div style={{ position: 'relative', height: 18 }}>
                   <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 10, background: 'repeating-linear-gradient(90deg, rgba(255,236,210,0.32) 0 1px, transparent 1px 25%) left bottom / calc(100% + 1px) 10px no-repeat, repeating-linear-gradient(90deg, rgba(255,236,210,0.14) 0 1px, transparent 1px 12.5%) left bottom / calc(100% + 1px) 5px no-repeat' }} />
-                  <span style={{ position: 'absolute', left: 0, bottom: 0, height: 2, width: silenceWidth, background: '#FF6A2B', boxShadow: '0 0 8px rgba(255,106,43,0.6)', transition: 'width .25s cubic-bezier(.2,.7,.2,1)' }} />
-                  <svg width="10" height="8" viewBox="0 0 10 8" style={{ position: 'absolute', top: 0, left: silenceWidth, marginLeft: -5, transition: 'left .25s cubic-bezier(.2,.7,.2,1)' }}><path d="M0 0h10L5 8z" fill="#FF6A2B" /></svg>
+                  <span style={{ position: 'absolute', left: 0, bottom: 0, height: 2, width: silenceWidth, background: 'var(--kb-signal, #ff6a2b)', boxShadow: '0 0 8px rgba(var(--kb-signal-rgb, 255, 106, 43),0.6)', transition: 'width .25s cubic-bezier(.2,.7,.2,1)' }} />
+                  <svg width="10" height="8" viewBox="0 0 10 8" style={{ position: 'absolute', top: 0, left: silenceWidth, marginLeft: -5, transition: 'left .25s cubic-bezier(.2,.7,.2,1)' }}><path d="M0 0h10L5 8z" fill="var(--kb-signal, #ff6a2b)" /></svg>
                 </div>
                 <div className="kb-m" style={{ display: 'flex', justifyContent: 'space-between', fontSize: 9.5, color: '#948C7E' }}>
                   <span>0</span><span>30</span><span>60</span><span>90</span><span>120 мин</span>

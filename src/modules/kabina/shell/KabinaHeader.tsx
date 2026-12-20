@@ -2,6 +2,7 @@ import { Fragment } from 'react';
 import type { MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 
+import { LlmSwitch } from '@/modules/kabina/shell/LlmSwitch';
 import { NotificationBell } from '@/modules/kabina/shell/NotificationCenter';
 import { Kbd } from '@/modules/kabina/ui/Chip';
 import { Clock } from '@/modules/kabina/ui/Clock';
@@ -145,6 +146,7 @@ export default function KabinaHeader({ isPhone, crumbs, searchPlaceholder, files
       )}
 
       <div className="kb-tools">
+        <LlmSwitch isPhone={isPhone} />
         {isPhone && <NotificationBell isPhone />}
         {filesButton}
         {settingsButton}

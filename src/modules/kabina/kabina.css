@@ -29,6 +29,8 @@
   --kb-signal: #ff6a2b;
   --kb-signal-hover: #ff7d45;
   --kb-signal-text: #ff8a55;
+  /* The signal as an «r, g, b» triplet, for rgba(var(--kb-signal-rgb), 0.4) tints. */
+  --kb-signal-rgb: 255, 106, 43;
   --kb-sage: #9cc49a;
   --kb-sand: #d9a35b;
   --kb-line: rgba(255, 236, 210, 0.09);
@@ -48,6 +50,17 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Режим DeepSeek (Настройки → DeepSeek): тот же Claude Code, LLM — DeepSeek; сигнал синий,
+   чтобы с первого взгляда было видно, чья модель отвечает. Ставится на <html data-llm>. */
+:root[data-llm='deepseek'] :is(.kb-root, .kb-portal) {
+  --kb-signal: #4d6bfe;
+  --kb-signal-hover: #6a83ff;
+  --kb-signal-text: #8c9eff;
+  --kb-signal-rgb: 77, 107, 254;
+  --kb-wait-bg: #141826;
+  --kb-wait-cell: #171c2e;
 }
 
 /* Resets sit in :where() so they never outrank a component class (.kb-btn font-size etc.). */
@@ -153,7 +166,7 @@
 
 .kb-panel[data-tone='wait'] {
   background: var(--kb-wait-bg);
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 /* --------------------------------------------- интерактивные поверхности */
@@ -165,7 +178,7 @@
 }
 
 .kb-tile:hover {
-  border-color: rgba(255, 106, 43, 0.45) !important;
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45) !important;
   background-color: var(--kb-hover) !important;
   transform: translateY(-2px);
 }
@@ -215,7 +228,7 @@
 }
 
 .kb-cmd:hover {
-  border-color: rgba(255, 106, 43, 0.45) !important;
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45) !important;
   background-color: var(--kb-panel-3) !important;
 }
 
@@ -285,7 +298,7 @@
 
 .kb-pri:hover {
   background-color: var(--kb-signal-hover);
-  box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.18);
+  box-shadow: 0 0 0 4px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.18);
 }
 
 .kb-pri:active {
@@ -301,7 +314,7 @@
 
 .kb-ghost:hover {
   color: var(--kb-signal-text) !important;
-  border-color: rgba(255, 106, 43, 0.5) !important;
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5) !important;
 }
 
 .kb-ghost:active {
@@ -310,13 +323,13 @@
 
 .kb-out {
   background: transparent;
-  border-color: rgba(255, 106, 43, 0.55);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
   color: var(--kb-signal-text);
   transition: transform 0.15s ease-out, background-color 0.2s ease;
 }
 
 .kb-out:hover {
-  background-color: rgba(255, 106, 43, 0.12);
+  background-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.12);
 }
 
 .kb-out:active {
@@ -351,12 +364,12 @@
 }
 
 .kb-ib:hover {
-  border-color: rgba(255, 106, 43, 0.5) !important;
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5) !important;
   color: var(--kb-signal-text) !important;
 }
 
 .kb-ib[aria-current='page'] {
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
   color: var(--kb-signal-text);
 }
 
@@ -372,7 +385,7 @@
 }
 
 .kb-hold:hover:not(:disabled) {
-  border-color: rgba(255, 106, 43, 0.55);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
 }
 
 .kb-hold > * {
@@ -382,7 +395,7 @@
 .kb-hold .kb-hold-fill {
   position: absolute;
   inset: 0;
-  background: rgba(255, 106, 43, 0.28);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.28);
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 0.25s ease-out;
@@ -445,8 +458,8 @@
 }
 
 .kb-seg[aria-checked='true'] {
-  background: rgba(255, 106, 43, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(255, 106, 43, 0.45);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.14);
+  box-shadow: inset 0 0 0 1px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
   color: var(--kb-signal-text);
 }
 
@@ -493,7 +506,7 @@
 }
 
 .kb-sw:hover .kb-sw-track {
-  border-color: rgba(255, 106, 43, 0.55);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
 }
 
 .kb-sw[aria-checked='true'] .kb-sw-state {
@@ -501,13 +514,13 @@
 }
 
 .kb-sw[aria-checked='true'] .kb-sw-track {
-  background: rgba(255, 106, 43, 0.18);
-  border-color: rgba(255, 106, 43, 0.6);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.18);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.6);
 }
 
 .kb-sw[aria-checked='true'] .kb-sw-knob {
   background: var(--kb-signal);
-  box-shadow: 0 0 8px rgba(255, 106, 43, 0.7);
+  box-shadow: 0 0 8px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.7);
   transform: translateX(18px);
 }
 
@@ -536,14 +549,14 @@
 }
 
 .kb-chip:hover {
-  border-color: rgba(255, 106, 43, 0.45);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
   color: var(--kb-text);
 }
 
 .kb-chip[aria-pressed='true'],
 .kb-chip[aria-selected='true'] {
-  background: rgba(255, 106, 43, 0.1);
-  border-color: rgba(255, 106, 43, 0.5);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.1);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
   color: var(--kb-signal-text);
 }
 
@@ -615,10 +628,10 @@
 @keyframes kb-breathe {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(255, 106, 43, 0.55), 0 0 6px rgba(255, 106, 43, 0.6);
+    box-shadow: 0 0 0 0 rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55), 0 0 6px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.6);
   }
   50% {
-    box-shadow: 0 0 0 5px rgba(255, 106, 43, 0), 0 0 12px rgba(255, 106, 43, 0.9);
+    box-shadow: 0 0 0 5px rgba(var(--kb-signal-rgb, 255, 106, 43), 0), 0 0 12px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.9);
   }
 }
 
@@ -1421,14 +1434,14 @@ html[data-kb-scroll-lock] .kb-shell {
   display: grid;
   place-items: center;
   cursor: pointer;
-  box-shadow: 0 0 0 1px rgba(255, 140, 90, 0.7), 0 10px 36px rgba(255, 106, 43, 0.3);
+  box-shadow: 0 0 0 1px rgba(255, 140, 90, 0.7), 0 10px 36px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.3);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   touch-action: none;
 }
 
 .kb-voice:hover {
   transform: scale(1.05);
-  box-shadow: 0 0 0 1px rgba(255, 160, 120, 0.9), 0 14px 44px rgba(255, 106, 43, 0.45);
+  box-shadow: 0 0 0 1px rgba(255, 160, 120, 0.9), 0 14px 44px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
 }
 
 .kb-voice:active,
@@ -1461,12 +1474,12 @@ html[data-kb-scroll-lock] .kb-shell {
 .kb-voice-dock[data-phone] .kb-voice {
   width: 64px;
   height: 64px;
-  box-shadow: 0 0 0 1px rgba(255, 140, 90, 0.7), 0 10px 36px rgba(255, 106, 43, 0.35);
+  box-shadow: 0 0 0 1px rgba(255, 140, 90, 0.7), 0 10px 36px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.35);
 }
 
 .kb-voice-dock[data-phone] .kb-voice:hover {
   transform: none;
-  box-shadow: 0 0 0 1px rgba(255, 160, 120, 0.9), 0 14px 44px rgba(255, 106, 43, 0.5);
+  box-shadow: 0 0 0 1px rgba(255, 160, 120, 0.9), 0 14px 44px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 .kb-voice-dock[data-phone] .kb-voice:active {
@@ -1509,7 +1522,7 @@ html[data-kb-scroll-lock] .kb-shell {
   box-sizing: border-box;
   background-color: var(--kb-bg);
   background-image:
-    radial-gradient(900px 480px at 8% -8%, rgba(255, 106, 43, 0.07), transparent 65%),
+    radial-gradient(900px 480px at 8% -8%, rgba(var(--kb-signal-rgb, 255, 106, 43), 0.07), transparent 65%),
     linear-gradient(rgba(255, 236, 210, 0.022) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 236, 210, 0.022) 1px, transparent 1px);
   background-size: auto, 32px 32px, 32px 32px;
@@ -1529,7 +1542,7 @@ html[data-kb-scroll-lock] .kb-shell {
   flex-direction: column;
   overflow: hidden;
   background-image:
-    radial-gradient(900px 480px at 50% -12%, rgba(255, 106, 43, 0.05), transparent 65%),
+    radial-gradient(900px 480px at 50% -12%, rgba(var(--kb-signal-rgb, 255, 106, 43), 0.05), transparent 65%),
     linear-gradient(rgba(255, 236, 210, 0.02) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 236, 210, 0.02) 1px, transparent 1px);
   padding: 18px clamp(16px, 2vw, 24px) 20px;
@@ -1556,7 +1569,7 @@ html[data-kb-scroll-lock] .kb-shell {
 
 .kb-shell[data-phone] {
   background-image:
-    radial-gradient(420px 300px at 0% -4%, rgba(255, 106, 43, 0.08), transparent 65%),
+    radial-gradient(420px 300px at 0% -4%, rgba(var(--kb-signal-rgb, 255, 106, 43), 0.08), transparent 65%),
     linear-gradient(rgba(255, 236, 210, 0.022) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 236, 210, 0.022) 1px, transparent 1px);
   /* The page ends above the bottom navigation (76px) and the floating voice button over it (12 + 84px).
@@ -1673,7 +1686,7 @@ html[data-kb-scroll-lock] .kb-shell {
 
 .kb-crumb-link:focus-visible,
 .kb-logo:focus-visible {
-  outline: 1px solid rgba(255, 106, 43, 0.7);
+  outline: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.7);
   outline-offset: 2px;
   border-radius: 5px;
 }
@@ -1785,6 +1798,52 @@ html[data-kb-scroll-lock] .kb-shell {
   gap: 8px;
 }
 
+/* «● CLAUDE / ● DEEPSEEK» в шапке: чей LLM у новых диалогов; точка — цвет сигнала режима */
+.kb-llm {
+  box-sizing: border-box;
+  height: 44px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  background: transparent;
+  border: 1px solid var(--kb-line-mid);
+  border-radius: 6px;
+  color: var(--kb-soft);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.kb-llm:hover:not(:disabled) {
+  border-color: rgba(var(--kb-signal-rgb), 0.5);
+  color: var(--kb-text);
+}
+
+.kb-llm:focus-visible {
+  outline: 2px solid var(--kb-signal);
+  outline-offset: 2px;
+}
+
+.kb-llm[data-llm='deepseek'] {
+  border-color: rgba(var(--kb-signal-rgb), 0.55);
+  color: var(--kb-signal-text);
+}
+
+.kb-llm[data-phone] {
+  padding: 0 10px;
+}
+
+.kb-llm-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--kb-signal);
+  box-shadow: 0 0 8px rgba(var(--kb-signal-rgb), 0.6);
+}
+
 /* -------------------------------------------- нижняя навигация телефона */
 
 .kb-phonenav {
@@ -1838,7 +1897,7 @@ html[data-kb-scroll-lock] .kb-shell {
 
 .kb-nav[aria-current='page'] .kb-nav-bar {
   background: var(--kb-signal);
-  box-shadow: 0 0 10px rgba(255, 106, 43, 0.7);
+  box-shadow: 0 0 10px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.7);
 }
 
 .kb-nav-label {
@@ -2004,7 +2063,7 @@ html[data-kb-scroll-lock] .kb-shell {
 }
 
 .kb-search-item[aria-selected='true'] .kb-search-item-icon {
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
   color: var(--kb-signal);
 }
 
@@ -2086,13 +2145,13 @@ html[data-kb-scroll-lock] .kb-shell {
 .kb-field:focus,
 .kb-field:focus-visible {
   outline: none;
-  border-color: rgba(255, 106, 43, 0.65);
-  box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.1);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.65);
+  box-shadow: 0 0 0 4px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.1);
   background-color: #141310;
 }
 
 .kb-field[aria-invalid='true'] {
-  border-color: rgba(255, 106, 43, 0.6);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.6);
 }
 
 .kb-field:disabled {
@@ -2104,7 +2163,7 @@ html[data-kb-scroll-lock] .kb-shell {
   gap: 12px;
   padding: 12px 14px;
   background: var(--kb-wait-cell);
-  border: 1px solid rgba(255, 106, 43, 0.5);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
   border-radius: 5px;
 }
 
@@ -2310,7 +2369,7 @@ html[data-kb-keyboard] .kb-shell[data-phone][data-layout='page'] {
 
 /* «Нужно твоё решение» не прочитано: колокольчик мягко дышит, ничего не перекрывая. */
 .kb-bell[data-attention] {
-  border-color: rgba(255, 106, 43, 0.55);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
   color: var(--kb-signal-text);
   animation: kb-bell-pulse 2.4s ease-in-out infinite;
 }
@@ -2318,17 +2377,17 @@ html[data-kb-keyboard] .kb-shell[data-phone][data-layout='page'] {
 @keyframes kb-bell-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(255, 106, 43, 0);
+    box-shadow: 0 0 0 0 rgba(var(--kb-signal-rgb, 255, 106, 43), 0);
   }
   50% {
-    box-shadow: 0 0 0 5px rgba(255, 106, 43, 0.16);
+    box-shadow: 0 0 0 5px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.16);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .kb-bell[data-attention] {
     animation: none;
-    box-shadow: 0 0 0 3px rgba(255, 106, 43, 0.16);
+    box-shadow: 0 0 0 3px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.16);
   }
 }
 
@@ -2459,7 +2518,7 @@ html[data-kb-keyboard] .kb-shell[data-phone][data-layout='page'] {
 }
 
 .kb-note[data-kind='wait'][data-unread] {
-  background: rgba(255, 106, 43, 0.06);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.06);
 }
 
 .kb-note-icon {
@@ -2469,7 +2528,7 @@ html[data-kb-keyboard] .kb-shell[data-phone][data-layout='page'] {
   flex: none;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 106, 43, 0.4);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.4);
   border-radius: 4px;
   color: var(--kb-signal-text);
 }
@@ -2481,9 +2540,9 @@ html[data-kb-keyboard] .kb-shell[data-phone][data-layout='page'] {
 }
 
 .kb-note[data-kind='wait'] .kb-note-icon {
-  border-color: rgba(255, 106, 43, 0.55);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
   color: var(--kb-signal);
-  background: rgba(255, 106, 43, 0.08);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.08);
 }
 
 .kb-note[data-kind='lost'] .kb-note-icon,

@@ -26,7 +26,7 @@ export function MirageLogo({ withWordmark = true, size = 26, className = '' }: M
         className="flex-none text-foreground"
       >
         <circle cx="13" cy="13" r="11.5" stroke="currentColor" strokeOpacity="0.45" />
-        <path d="M2.5 15.2h21" stroke="#FF6A2B" strokeWidth="1.6" />
+        <path d="M2.5 15.2h21" stroke="var(--kb-signal, #ff6a2b)" strokeWidth="1.6" />
         <path
           d="M8 11.2l5-3.8 5 3.8"
           stroke="currentColor"

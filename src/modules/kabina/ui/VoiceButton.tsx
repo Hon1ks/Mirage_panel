@@ -78,7 +78,7 @@ export function VoiceButton({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="rgba(255,106,43,0.6)"
+            stroke="rgba(var(--kb-signal-rgb, 255, 106, 43),0.6)"
             strokeWidth="3"
             strokeDasharray={`1 ${gap}`}
           />

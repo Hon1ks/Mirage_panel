@@ -25,7 +25,7 @@ export function KabinaLogoMark({ size = 28 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 26 26" fill="none" aria-hidden="true">
       <circle cx="13" cy="13" r="11.5" stroke="#EDE6DA" strokeOpacity="0.45" />
-      <path d="M2.5 15.2h21" stroke="#FF6A2B" strokeWidth="1.6" />
+      <path d="M2.5 15.2h21" stroke="var(--kb-signal, #ff6a2b)" strokeWidth="1.6" />
       <path d="M8 11.2l5-3.8 5 3.8" stroke="#EDE6DA" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
       <path d="M13 1.5v2.4M1.5 13h2.4M22.1 13h2.4" stroke="#EDE6DA" strokeOpacity="0.45" />
     </svg>

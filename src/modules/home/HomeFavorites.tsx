@@ -120,7 +120,7 @@ export default function HomeFavorites({
                 <span className="mh-tile-foot">
                   <StatusShape kind={tile.dot} />
                   <span className="mh-tile-status">{tile.status}</span>
-                  {!isPhone && <ArrowRightIcon className="kb-go" stroke="#FF6A2B" />}
+                  {!isPhone && <ArrowRightIcon className="kb-go" stroke="var(--kb-signal, #ff6a2b)" />}
                 </span>
               </button>
             );

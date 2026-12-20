@@ -209,7 +209,7 @@ export function VoiceDesktop({ flow, context, projects, onClose }: VoiceDesktopP
                 <h3 className="kb-t kb-vo-h">{done ? 'Сделано.' : 'Понял. Делаю так?'}</h3>
               </div>
               <button className="kb-btn kb-ghost" type="button" onClick={() => flow.setView('dest')} disabled={done || executing}>
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FF6A2B" strokeWidth="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--kb-signal, #ff6a2b)" strokeWidth="1.6" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                 {destName}
               </button>
             </div>

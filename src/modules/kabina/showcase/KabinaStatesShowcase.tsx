@@ -306,7 +306,7 @@ function StoppedSpec() {
       grow={2}
     >
       <div className="kb-m kb-claude-line">
-        <svg width="13" height="13" viewBox="0 0 26 26" fill="none" aria-hidden="true"><circle cx="13" cy="13" r="11" stroke="#FF6A2B" strokeWidth="2" /><path d="M2 15h22" stroke="#FF6A2B" strokeWidth="2.4" /></svg>
+        <svg width="13" height="13" viewBox="0 0 26 26" fill="none" aria-hidden="true"><circle cx="13" cy="13" r="11" stroke="var(--kb-signal, #ff6a2b)" strokeWidth="2" /><path d="M2 15h22" stroke="var(--kb-signal, #ff6a2b)" strokeWidth="2.4" /></svg>
         <b>CLAUDE</b><span>14:29</span>
       </div>
       <p className="kb-stopped-text" style={{ fontSize: 14, lineHeight: 1.6 }}>Снимаю экраны карточек и сверяю цены с таблицей — осталось 11 посёлков из 14…</p>

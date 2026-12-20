@@ -108,7 +108,7 @@ export function RadioCards<T extends string>({
 /** Used by kabina-settings sections: a small framed mono tag («ПО УМОЛЧАНИЮ», «ВКЛЮЧЁН», «СКОРО»). */
 export function SettingsTag({ tone, children }: { tone: 'signal' | 'sage' | 'sand'; children: ReactNode }) {
   const colors = {
-    signal: ['#FF8A55', 'rgba(255,106,43,0.4)'],
+    signal: ['#FF8A55', 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.4)'],
     sage: ['#9CC49A', 'rgba(156,196,154,0.45)'],
     sand: ['#D9A35B', 'rgba(217,163,91,0.45)'],
   } as const;

@@ -300,7 +300,7 @@ export default function KabinaCalendarScreen({ isPhone, projects }: KabinaCalend
           )}
           <ul className="kc-legend" aria-label="Как читать сетку">
             <li><span className="kc-swatch" aria-hidden="true" style={{ background: '#1F1D1A', border: '1px solid rgba(255,236,210,0.16)' }} />с людьми — звонок, сообщение, встреча</li>
-            <li><span className="kc-swatch" aria-hidden="true" style={{ background: 'rgba(255,106,43,0.08)', border: '1px solid rgba(255,106,43,0.5)' }} />Claude сделает сам</li>
+            <li><span className="kc-swatch" aria-hidden="true" style={{ background: 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.08)', border: '1px solid rgba(var(--kb-signal-rgb, 255, 106, 43),0.5)' }} />Claude сделает сам</li>
             <li><span className="kc-swatch" aria-hidden="true" style={{ border: '1px dashed rgba(255,236,210,0.3)' }} />сервер по расписанию</li>
             <li><span aria-hidden="true" style={{ width: 7, height: 7, margin: '0 5px', borderRadius: 1, background: '#D9A35B', transform: 'rotate(45deg)' }} />нет ответа</li>
             <li><span className="kc-swatch" aria-hidden="true" style={{ background: 'repeating-linear-gradient(135deg, rgba(255,236,210,0.22) 0 1px, transparent 1px 4px)' }} />прошло</li>

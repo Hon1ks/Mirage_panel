@@ -434,8 +434,8 @@
 
 .kf-filter:focus-within,
 .kf-ask-field:focus-within {
-  border-color: rgba(255, 106, 43, 0.55);
-  box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.08);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
+  box-shadow: 0 0 0 4px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.08);
 }
 
 .kf-filter input,
@@ -481,12 +481,12 @@
 
 .kf-toggle:hover {
   color: var(--kb-signal-text);
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 .kf-toggle[aria-pressed='true'] {
-  background: rgba(255, 106, 43, 0.1);
-  border-color: rgba(255, 106, 43, 0.5);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.1);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
   color: var(--kb-signal-text);
 }
 
@@ -521,8 +521,8 @@
 }
 
 .kf-newfolder input:focus {
-  border-color: rgba(255, 106, 43, 0.55);
-  box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.08);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
+  box-shadow: 0 0 0 4px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.08);
 }
 
 .kf-note {
@@ -541,7 +541,7 @@
 }
 
 .kf-note[data-tone='error'] {
-  border-color: rgba(255, 106, 43, 0.45);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
 }
 
 .kf-note-text {
@@ -609,8 +609,8 @@
 }
 
 .kf-row[aria-selected='true'] {
-  background-color: rgba(255, 106, 43, 0.08);
-  box-shadow: inset 0 0 0 1px rgba(255, 106, 43, 0.34);
+  background-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.08);
+  box-shadow: inset 0 0 0 1px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.34);
 }
 
 .kf-chev {
@@ -709,7 +709,7 @@
 
 .kf-more-btn:hover {
   color: var(--kb-signal-text);
-  border-color: rgba(255, 106, 43, 0.55);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
 }
 
 .kf-empty {
@@ -773,7 +773,7 @@
   text-align: center;
   line-height: 30px;
   color: var(--kb-signal-text);
-  border: 1px solid rgba(255, 106, 43, 0.45);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
   border-radius: 4px;
 }
 
@@ -815,7 +815,7 @@
   box-sizing: border-box;
   padding: 0 10px;
   background: var(--kb-bg);
-  border: 1px solid rgba(255, 106, 43, 0.6);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.6);
   border-radius: 4px;
   outline: none;
   color: var(--kb-text);
@@ -897,12 +897,12 @@
 }
 
 .kf-code-line[data-focus] {
-  background: rgba(255, 106, 43, 0.12);
-  box-shadow: inset 2px 0 0 var(--kb-signal, #ff6a2b);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.12);
+  box-shadow: inset 2px 0 0 var(--kb-signal, var(--kb-signal, #ff6a2b));
 }
 
 .kf-code-line[data-focus] .kf-code-no {
-  color: var(--kb-signal-text, #ff8a55);
+  color: var(--kb-signal-text, var(--kb-signal-text, #ff8a55));
 }
 
 .kf-code-no {
@@ -1277,7 +1277,7 @@
   z-index: 60;
   display: grid;
   place-items: center;
-  border: 1.5px dashed rgba(255, 106, 43, 0.7);
+  border: 1.5px dashed rgba(var(--kb-signal-rgb, 255, 106, 43), 0.7);
   border-radius: 10px;
   background: rgba(18, 17, 15, 0.82);
   pointer-events: none;
@@ -1453,7 +1453,7 @@
   height: 6px;
   border-radius: 50%;
   background: var(--kb-signal);
-  box-shadow: 0 0 0 3px rgba(255, 106, 43, 0.16);
+  box-shadow: 0 0 0 3px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.16);
 }
 
 .kf-clash-note {
@@ -1518,7 +1518,7 @@
 }
 
 .kf-row[data-checked] {
-  background-color: rgba(255, 106, 43, 0.06);
+  background-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.06);
 }
 
 .kf-selbar {
@@ -1528,7 +1528,7 @@
   gap: 6px 8px;
   padding: 6px 8px 6px 14px;
   background: var(--kb-panel);
-  border: 1px solid rgba(255, 106, 43, 0.4);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.4);
   border-radius: 6px;
 }
 
@@ -1579,7 +1579,7 @@
 
 .kf-menu-item:hover:not(:disabled),
 .kf-menu-item:focus-visible {
-  background: rgba(255, 106, 43, 0.1);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.1);
   color: var(--kb-signal-text);
   outline: none;
 }
@@ -1665,7 +1665,7 @@
   gap: 12px;
   padding: 10px 8px 10px 14px;
   background: var(--kb-panel);
-  border: 1px solid rgba(255, 106, 43, 0.4);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.4);
   border-radius: 8px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
@@ -1761,7 +1761,7 @@
 }
 
 .kf-dlbtn[data-active] {
-  border-color: rgba(255, 106, 43, 0.6);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.6);
   color: var(--kb-text);
 }
 
@@ -1770,7 +1770,7 @@
   inset: 0 auto 0 0;
   z-index: -1;
   width: var(--kf-dl-p, 0%);
-  background: rgba(255, 106, 43, 0.32);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.32);
   transition: width 0.15s linear;
 }
 
@@ -1810,8 +1810,8 @@
 }
 
 .kf-row[data-drop] {
-  background-color: rgba(255, 106, 43, 0.16);
-  box-shadow: inset 0 0 0 1.5px rgba(255, 106, 43, 0.8);
+  background-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.16);
+  box-shadow: inset 0 0 0 1.5px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.8);
 }
 
 /* Долгое нажатие открывает меню строки: без системной лупы и выделения текста на iPhone */
@@ -1824,7 +1824,7 @@
 .kf-drop .kf-drop-card {
   padding: 16px 24px;
   background: var(--kb-panel);
-  border: 1px solid rgba(255, 106, 43, 0.5);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
   border-radius: 8px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }

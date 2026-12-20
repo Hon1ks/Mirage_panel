@@ -53,7 +53,7 @@
 }
 
 .kbs-esc:hover {
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
   color: var(--kb-signal-text);
 }
 
@@ -98,8 +98,8 @@
 
 .kbs-scope[aria-selected='true'] {
   color: var(--kb-text);
-  background: rgba(255, 106, 43, 0.1);
-  border-color: rgba(255, 106, 43, 0.45);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.1);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
 }
 
 .kbs-scope-n {
@@ -238,13 +238,13 @@
 }
 
 .kbs-row[data-kind='ask'] {
-  background: rgba(255, 106, 43, 0.03);
-  border-color: rgba(255, 106, 43, 0.18);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.03);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.18);
 }
 
 .kbs-row[aria-selected='true'] {
-  background: rgba(255, 106, 43, 0.09);
-  border-color: rgba(255, 106, 43, 0.38);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.09);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.38);
 }
 
 .kbs-ptr {
@@ -277,7 +277,7 @@
 .kbs-row[aria-selected='true'] .kbs-icon,
 .kbs-row[data-kind='ask'] .kbs-icon {
   color: var(--kb-signal);
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 .kbs-row-text {
@@ -365,7 +365,7 @@
 }
 
 :where(.kbs-panel) mark {
-  background: rgba(255, 106, 43, 0.24);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.24);
   color: #ffb089;
   border-radius: 2px;
 }
@@ -549,7 +549,7 @@
 }
 
 .kbs-code-line[data-hit] {
-  background: rgba(255, 106, 43, 0.07);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.07);
 }
 
 .kbs-code-n {
@@ -630,7 +630,7 @@
 }
 
 .kbs-askq:hover {
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
   color: var(--kb-text);
 }
 
@@ -713,7 +713,7 @@
 
 .kbs-primary:hover {
   background-color: var(--kb-signal-hover);
-  box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.18);
+  box-shadow: 0 0 0 4px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.18);
 }
 
 .kbs-primary:active {
@@ -744,7 +744,7 @@
 
 .kbs-secondary:hover {
   color: var(--kb-signal-text);
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 /* ------------------------------------------------------------ подвал */

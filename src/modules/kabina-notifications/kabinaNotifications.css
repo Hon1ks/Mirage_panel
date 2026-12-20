@@ -53,8 +53,8 @@
 }
 
 .kb-tgl-mono.is-live {
-  color: #ff8a55;
-  border-color: rgba(255, 106, 43, 0.45);
+  color: var(--kb-signal-text, #ff8a55);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.45);
 }
 
 .kb-tgl-text {

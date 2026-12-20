@@ -37,7 +37,7 @@ const PHASE_STATE: Record<LiveWorkflowPhase['state'], { label: string; color: st
 function RadarRings({ left, top }: { left: string; top: string }) {
   return (
     <svg className="kba-fx kba-rings" width="1600" height="1600" viewBox="-800 -800 1600 1600" aria-hidden="true" style={{ left, top }}>
-      <circle r="96" fill="none" stroke="rgba(255,106,43,0.18)" strokeWidth="5" strokeDasharray="1 9.05" />
+      <circle r="96" fill="none" stroke="rgba(var(--kb-signal-rgb, 255, 106, 43),0.18)" strokeWidth="5" strokeDasharray="1 9.05" />
       <circle r="96" fill="none" stroke="rgba(255,236,210,0.08)" />
       <circle r="192" fill="none" stroke="rgba(255,236,210,0.06)" strokeDasharray="2 6" />
       <circle r="288" fill="none" stroke="rgba(255,236,210,0.07)" />
@@ -179,7 +179,7 @@ export default function AgentsRadarCard({ session, layout, selectedAgentId, rece
                 cy="38"
                 r="36"
                 fill="none"
-                stroke={coreLive ? 'rgba(255,106,43,0.55)' : 'rgba(255,236,210,0.16)'}
+                stroke={coreLive ? 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.55)' : 'rgba(255,236,210,0.16)'}
                 strokeWidth="3"
                 strokeDasharray="1 5.28"
               />

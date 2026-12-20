@@ -187,7 +187,7 @@
 
 .mh-tile[data-wait] {
   background: var(--kb-wait-bg);
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 .mh-tile-skeleton {
@@ -607,7 +607,7 @@
 }
 
 .mh-day[aria-pressed='true'] {
-  background: rgba(255, 106, 43, 0.1);
+  background: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.1);
   color: var(--kb-signal);
 }
 
@@ -656,7 +656,7 @@
   flex: 1;
   height: 1px;
   background: var(--kb-signal);
-  box-shadow: 0 0 8px rgba(255, 106, 43, 0.7);
+  box-shadow: 0 0 8px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.7);
 }
 
 .mh-now-label {
@@ -741,7 +741,7 @@
 }
 
 .mh-event[data-next] .mh-event-icon {
-  border-color: rgba(255, 106, 43, 0.5);
+  border-color: rgba(var(--kb-signal-rgb, 255, 106, 43), 0.5);
 }
 
 .mh-event[data-done] .mh-event-time,
@@ -879,10 +879,10 @@
   display: flex;
   flex-direction: column;
   background: var(--kb-wait-bg);
-  border: 1px solid rgba(255, 106, 43, 0.55);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.55);
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 0 0 4px rgba(255, 106, 43, 0.06), 0 18px 40px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 0 0 4px rgba(var(--kb-signal-rgb, 255, 106, 43), 0.06), 0 18px 40px rgba(0, 0, 0, 0.35);
 }
 
 .mh-wait-stripe {
@@ -930,7 +930,7 @@
   display: grid;
   place-items: center;
   background: var(--kb-panel);
-  border: 1px solid rgba(255, 106, 43, 0.4);
+  border: 1px solid rgba(var(--kb-signal-rgb, 255, 106, 43), 0.4);
   border-radius: 6px;
   font-size: 18px;
   font-weight: 600;

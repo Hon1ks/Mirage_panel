@@ -69,8 +69,8 @@ function dayWord(iso: string): string {
 }
 
 const MESSAGE_TONE: Record<CheckKind, { bg: string; border: string; color: string }> = {
-  err: { bg: 'rgba(255,106,43,0.08)', border: 'rgba(255,106,43,0.45)', color: 'var(--kb-signal-text)' },
-  dup: { bg: 'rgba(255,106,43,0.08)', border: 'rgba(255,106,43,0.45)', color: 'var(--kb-signal-text)' },
+  err: { bg: 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.08)', border: 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.45)', color: 'var(--kb-signal-text)' },
+  dup: { bg: 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.08)', border: 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.45)', color: 'var(--kb-signal-text)' },
   ok: { bg: 'rgba(156,196,154,0.07)', border: 'rgba(156,196,154,0.35)', color: 'var(--kb-sage)' },
   new: { bg: 'rgba(217,163,91,0.07)', border: 'rgba(217,163,91,0.35)', color: 'var(--kb-sand)' },
   hint: { bg: '#171613', border: 'rgba(255,236,210,0.1)', color: 'var(--kb-text)' },
@@ -263,7 +263,7 @@ export default function NewProjectWizard({ board, onClose, onCreated, onFinish, 
   const title = isDone ? 'Готово' : step === 1 ? 'Где лежит проект' : step === 2 ? 'Как его назвать' : 'Проверь и создай';
   const tone = MESSAGE_TONE[check.kind];
   const pathTone = check.kind === 'err' || check.kind === 'dup'
-    ? 'rgba(255,106,43,0.7)'
+    ? 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.7)'
     : check.kind === 'ok' ? 'rgba(156,196,154,0.5)' : 'rgba(255,236,210,0.14)';
 
   return (
@@ -427,7 +427,7 @@ export default function NewProjectWizard({ board, onClose, onCreated, onFinish, 
             <div className="kp-step2-form">
               <div className="kp-fieldset">
                 <label htmlFor="wiz-title" className="kp-label">Как назвать</label>
-                <div className="kp-field" style={{ borderColor: nameOk ? 'rgba(255,236,210,0.14)' : 'rgba(255,106,43,0.6)' }}>
+                <div className="kp-field" style={{ borderColor: nameOk ? 'rgba(255,236,210,0.14)' : 'rgba(var(--kb-signal-rgb, 255, 106, 43),0.6)' }}>
                   <input
                     {...NO_AUTOFILL}
                     autoCapitalize="sentences"

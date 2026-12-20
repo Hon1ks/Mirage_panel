@@ -9,7 +9,7 @@ const HATCH = 'repeating-linear-gradient(135deg, #8C857A 0 2px, #2A2723 2px 4px)
 
 /** Mock-up colour and Russian name per SDK category id; the order is the mock-up's. */
 const CATEGORY_STYLE: Array<{ match: RegExp; label: string; bg: string }> = [
-  { match: /^messages?$/, label: 'Сообщения', bg: '#FF6A2B' },
+  { match: /^messages?$/, label: 'Сообщения', bg: 'var(--kb-signal, #ff6a2b)' },
   { match: /mcp/, label: 'MCP-инструменты', bg: '#D9A35B' },
   { match: /system_tools|^tools$/, label: 'Системные инструменты', bg: '#7FA8C9' },
   { match: /system_prompt|^prompt$/, label: 'Системный промпт', bg: '#9CC49A' },
