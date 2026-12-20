@@ -1736,10 +1736,19 @@
   }
 }
 
+/* Загрузка во время скачивания: её плашка над плашкой скачивания */
+.kf-dl[data-raised] {
+  bottom: 88px;
+}
+
 /* Телефон: над нижней панелью навигации */
 @media (max-width: 720px) {
   .kf-dl {
     bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .kf-dl[data-raised] {
+    bottom: calc(156px + env(safe-area-inset-bottom, 0px));
   }
 }
 

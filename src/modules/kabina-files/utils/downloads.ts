@@ -4,10 +4,16 @@
  * can cancel. Used by FilesScreen (file, zip) and FilePreview («Скачать»).
  */
 
-/** One download in flight, as the plate draws it. `total` is null when the size is unknown. */
+/**
+ * One download in flight, as the plate draws it — or an upload, which the same plate shows
+ * (`loaded` is then the bytes sent). `total` is null when the size is unknown.
+ */
 export type DownloadProgress = {
   name: string;
-  /** `preparing` — the server is still building a zip; `loading` — bytes are arriving. */
+  /**
+   * `preparing` — the server is busy: building a zip, or saving an upload already sent;
+   * `loading` — bytes are on the way.
+   */
   phase: 'preparing' | 'loading';
   loaded: number;
   total: number | null;

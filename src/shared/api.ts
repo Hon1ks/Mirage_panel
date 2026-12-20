@@ -64,6 +64,70 @@ export const authenticatedFetch = (
   });
 };
 
+/** Watches and cancels an upload: `onProgress` gets the bytes sent out of the request's size. */
+type UploadProgressOptions = {
+  onProgress?: (sent: number, total: number) => void;
+  signal?: AbortSignal;
+};
+
+// Mirage: fetch cannot report the bytes it has sent, so an upload with a progress bar goes
+// through XMLHttpRequest — with the same token and session handling as `authenticatedFetch`.
+// The answer comes back as a Response so `readApiJson` reads it like any other; `signal`
+// aborts with an AbortError, a dropped connection fails with the same TypeError as fetch's.
+const postFormWithProgress = (
+  url: string,
+  body: FormData,
+  { onProgress, signal }: UploadProgressOptions = {},
+): Promise<Response> =>
+  new Promise((resolve, reject) => {
+    const aborted = () => new DOMException('Загрузка отменена', 'AbortError');
+    if (signal?.aborted) {
+      reject(aborted());
+      return;
+    }
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url);
+    const token = getStoredAuthToken();
+    if (!IS_PLATFORM && token) {
+      xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    }
+    if (onProgress) {
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) onProgress(event.loaded, event.total);
+      };
+    }
+    const abort = () => xhr.abort();
+    signal?.addEventListener('abort', abort, { once: true });
+    const settle = () => signal?.removeEventListener('abort', abort);
+
+    xhr.onload = () => {
+      settle();
+      const refreshedToken = xhr.getResponseHeader('X-Refreshed-Token');
+      if (refreshedToken) {
+        storeAuthToken(refreshedToken);
+      }
+      if (xhr.status === 401 && xhr.getResponseHeader('X-Auth-Error')) {
+        expireAuthSession();
+      }
+      const contentType = xhr.getResponseHeader('Content-Type');
+      // A Response with one of these statuses must not carry a body.
+      const bodyless = [204, 205, 304].includes(xhr.status);
+      resolve(new Response(bodyless ? null : xhr.responseText, {
+        status: xhr.status,
+        headers: contentType ? { 'Content-Type': contentType } : {},
+      }));
+    };
+    xhr.onerror = () => {
+      settle();
+      reject(new TypeError('Нет связи с сервером'));
+    };
+    xhr.onabort = () => {
+      settle();
+      reject(aborted());
+    };
+    xhr.send(body);
+  });
+
 // ─── Request helpers ────────────────────────────────────────────────────────
 // Every endpoint below goes through these so verb, JSON encoding and query
 // serialization stay consistent across the whole frontend.
@@ -481,8 +545,9 @@ export const api = {
     zip: (projectId: string, paths: string[], options: ApiRequestOptions = {}) =>
       post(`/api/kabina-files/projects/${encodeURIComponent(projectId)}/zip`, { paths }, options),
     // Same endpoint as the authors' tree; FormData keeps the multipart content type.
-    upload: (projectId: string, formData: FormData) =>
-      authenticatedFetch(`/api/file-tree/projects/${encodeURIComponent(projectId)}/files/upload`, { method: 'POST', body: formData }),
+    // Sent through XMLHttpRequest, so the upload plate can show the bytes sent and cancel.
+    upload: (projectId: string, formData: FormData, options: UploadProgressOptions = {}) =>
+      postFormWithProgress(api.uploadFilesUrl(projectId), formData, options),
   },
 
   // Browse filesystem for project suggestions

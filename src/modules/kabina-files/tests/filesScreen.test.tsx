@@ -392,6 +392,32 @@ test('«Загрузить сюда» in a folder\'s menu uploads into that fold
   assert.equal(form.get('targetPath'), `${ROOT}/docs`);
 });
 
+test('an upload shows the bytes sent at the bottom, then «Сохраняю…»; «Отмена» stops it', async () => {
+  await renderFiles();
+  const sending: { report: ((sent: number, total: number) => void) | null } = { report: null };
+  apiMock.kabinaFiles.upload.mockImplementation((_projectId: string, _form: FormData, options: {
+    onProgress?: (sent: number, total: number) => void;
+    signal?: AbortSignal;
+  } = {}) => new Promise((_resolve, reject) => {
+    sending.report = options.onProgress ?? null;
+    options.signal?.addEventListener('abort', () => reject(new DOMException('cancelled', 'AbortError')));
+  }));
+  const input = document.querySelector('input[type="file"]') as HTMLInputElement;
+  fireEvent.change(input, { target: { files: [new File([new Uint8Array(1200)], 'фото.jpg')] } });
+  await flush();
+  act(() => sending.report?.(600, 1200));
+  const bar = screen.getByRole('progressbar', { name: 'Загрузка фото.jpg' });
+  assert.equal(bar.getAttribute('aria-valuenow'), '50');
+  assert.ok(screen.getByText(/50 % · 600 Б из 1,2 КБ/));
+  assert.ok(screen.getByRole('button', { name: /Загружаю…/ }), 'the header button says it is busy');
+  act(() => sending.report?.(1200, 1200));
+  assert.ok(screen.getByText('Сохраняю на сервере…'), 'all sent: the server is still writing');
+  fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
+  await flush();
+  assert.equal(screen.queryByRole('progressbar'), null, 'the plate goes away');
+  assert.ok(screen.getByText('Загрузка отменена'));
+});
+
 test('a long press on a row opens its menu on a touch screen (no contextmenu on iPhone)', async () => {
   // jsdom has no PointerEvent: a MouseEvent that carries `pointerType` stands in for a finger.
   class TouchPointer extends MouseEvent {

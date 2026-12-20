@@ -180,8 +180,8 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
   const [git, setGit] = useState<GitState | null>(null);
   // A file is being dragged over the window.
   const [isDragging, setIsDragging] = useState(false);
-  // Upload in flight, for the button label.
-  const [isUploading, setIsUploading] = useState(false);
+  // The upload in flight: the plate at the bottom shows the bytes sent and «Отмена»; the button reads «Загружаю…».
+  const [uploadProgress, setUploadProgress] = useState<DownloadProgress | null>(null);
   // Mirage: the upload refused because a name is taken (the server never overwrites) — the
   // conflict window asks for other names and sends the same files again.
   const [pendingUpload, setPendingUpload] = useState<PendingUpload | null>(null);
@@ -711,9 +711,18 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
     formData.append('requestedFileCount', String(files.length));
     for (const file of files) formData.append('files', file);
     formData.append('relativePaths', JSON.stringify(names));
-    setIsUploading(true);
+    const controller = new AbortController();
+    const cancel = () => controller.abort();
+    const name = files.length === 1 ? names[0] : `${files.length} ${pluralRu(files.length, ['файл', 'файла', 'файлов'])}`;
+    const size = files.reduce((sum, file) => sum + file.size, 0);
+    setUploadProgress({ name, phase: 'loading', loaded: 0, total: size || null, cancel });
     try {
-      const body = await readApiJson<{ uploadedCount?: number }>(await api.kabinaFiles.upload(owner.projectId, formData));
+      const response = await api.kabinaFiles.upload(owner.projectId, formData, {
+        signal: controller.signal,
+        // Everything sent: the server is still writing the files, so the bar runs without a percentage.
+        onProgress: (sent, total) => setUploadProgress({ name, phase: sent >= total ? 'preparing' : 'loading', loaded: sent, total, cancel }),
+      });
+      const body = await readApiJson<{ uploadedCount?: number }>(response);
       const count = body.uploadedCount ?? files.length;
       const renamed = names.filter((name, index) => name !== files[index].name);
       const renamedText = renamed.length === 1 ? ` — как ${renamed[0]}` : renamed.length > 1 ? ` — ${renamed.length} под новыми именами` : '';
@@ -723,6 +732,10 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
       // A file saved under a new name is shown, so it is clear which one is the new one.
       if (renamed.length === 1) setPendingSelect(`${folder}/${renamed[0]}`);
     } catch (error) {
+      if (isAbort(error)) {
+        setNote({ kind: 'ok', text: 'Загрузка отменена' });
+        return;
+      }
       const conflicts = readUploadConflicts(error);
       if (conflicts) {
         setNote(null);
@@ -731,7 +744,7 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
       }
       setNote({ kind: 'error', text: `Не загрузилось: ${filesErrorText(error, 'ошибка на сервере')}` });
     } finally {
-      setIsUploading(false);
+      setUploadProgress(null);
     }
   };
 
@@ -902,6 +915,8 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
       focusLine={selected && selected.path === revealTarget ? focusLine : null}
     />
   );
+  // The preview's own button shows its download while that preview is on screen; otherwise the plate does.
+  const isDownloadPlateShown = download !== null && !(download.forPath && download.forPath === selected?.path && (!isPhone || isSheetOpen));
 
   return (
     <div className="kf-screen">
@@ -965,11 +980,11 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
             >
               <FilePlusGlyph />Новый файл
             </Button>
-            <Button variant="pri" disabled={!writable || isUploading} title={writable ? undefined : writeHint} onClick={() => {
+            <Button variant="pri" disabled={!writable || uploadProgress !== null} title={writable ? undefined : writeHint} onClick={() => {
               uploadTargetRef.current = null;
               uploadRef.current?.click();
             }}>
-              <UploadGlyph />{isUploading ? 'Загружаю…' : 'Загрузить'}
+              <UploadGlyph />{uploadProgress ? 'Загружаю…' : 'Загрузить'}
             </Button>
             <input
               ref={uploadRef}
@@ -1271,8 +1286,8 @@ export function FilesScreen({ projects, routeProjectId, isLoadingProjects = fals
         />
       )}
 
-      {/* The preview's own button shows its download while that preview is on screen. */}
-      {download && !(download.forPath && download.forPath === selected?.path && (!isPhone || isSheetOpen)) && <DownloadPlate download={download} />}
+      {isDownloadPlateShown && <DownloadPlate download={download} />}
+      {uploadProgress && <DownloadPlate download={uploadProgress} direction="up" raised={isDownloadPlateShown} />}
 
       {rowMenu && (
         <FilesContextMenu

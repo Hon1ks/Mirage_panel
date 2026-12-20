@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import { Button } from '@/modules/kabina';
-import { DownloadGlyph } from '@/modules/kabina-files/FilesIcons';
+import { DownloadGlyph, UploadGlyph } from '@/modules/kabina-files/FilesIcons';
 import type { DownloadProgress } from '@/modules/kabina-files/utils/downloads';
 import { formatBytes } from '@/modules/kabina-files/utils/fileKinds';
 
@@ -16,22 +16,30 @@ function percentOf({ phase, loaded, total }: DownloadProgress): number | null {
  * a plate at the bottom of the screen with the name, a progress bar, «45 % · 12 МБ из
  * 27 МБ» and «Отмена». While the server is still packing a zip the bar runs without a
  * percentage. The preview's own «Скачать» shows its progress in the button instead.
+ * FilesScreen shows an upload on the same plate (`direction="up"`): bytes sent, then
+ * «Сохраняю на сервере…»; `raised` lifts it above a download plate shown at the same time.
  */
 
-export function DownloadPlate({ download }: { download: DownloadProgress }) {
+export function DownloadPlate({ download, direction = 'down', raised = false }: {
+  download: DownloadProgress;
+  direction?: 'down' | 'up';
+  raised?: boolean;
+}) {
   const { name, phase, loaded, total } = download;
+  const isUpload = direction === 'up';
   const percent = percentOf(download);
   const detail = phase === 'preparing'
-    ? 'Собираю архив на сервере…'
+    ? isUpload ? 'Сохраняю на сервере…' : 'Собираю архив на сервере…'
     : percent !== null && total
       ? `${percent} % · ${formatBytes(loaded)} из ${formatBytes(total)}`
       : formatBytes(loaded);
+  const Glyph = isUpload ? UploadGlyph : DownloadGlyph;
 
   // In `.kb-portal`, where the Kabina colour tokens live (it is rendered into <body>).
   return createPortal(
     <div className="kb-portal">
-      <div className="kf-dl kb-bz kb-fadein" role="status" aria-live="polite">
-        <DownloadGlyph size={16} color="var(--kb-signal)" />
+      <div className="kf-dl kb-bz kb-fadein" role="status" aria-live="polite" data-raised={raised ? '' : undefined}>
+        <Glyph size={16} color="var(--kb-signal)" />
         <div className="kf-dl-body">
           <div className="kf-dl-line">
             <span className="kf-dl-name">{name}</span>
@@ -40,7 +48,7 @@ export function DownloadPlate({ download }: { download: DownloadProgress }) {
           <div
             className="kf-dl-bar"
             role="progressbar"
-            aria-label={`Скачивание ${name}`}
+            aria-label={`${isUpload ? 'Загрузка' : 'Скачивание'} ${name}`}
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={percent ?? undefined}
