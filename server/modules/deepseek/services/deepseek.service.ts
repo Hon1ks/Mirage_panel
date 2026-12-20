@@ -20,6 +20,13 @@ const FAST_MODEL = 'deepseek-flash';
 // Both models have a 1M window; DeepSeek's guide compacts at 3/4 of it.
 const AUTO_COMPACT_WINDOW = '786432';
 const REQUEST_TIMEOUT_MS = 15_000;
+// The chat's model menu asks for the catalog on every screen; DeepSeek's list changes rarely.
+const CATALOG_TTL_MS = 10 * 60_000;
+// What the menu shows while DeepSeek cannot be reached (the models of December 2026).
+const FALLBACK_MODELS: ReadonlyArray<DeepSeekModel> = [
+  { id: 'deepseek-v4-pro', contextWindow: 1_048_576, vision: false },
+  { id: 'deepseek-flash', contextWindow: 1_048_576, vision: true },
+];
 
 /** One model of the DeepSeek catalog, as the model picker shows it. */
 type DeepSeekModel = {
@@ -36,6 +43,7 @@ type DeepSeekDependencies = {
   keyFilePath(): string;
   readText(filePath: string): string;
   fetchApi(url: string, init: RequestInit): Promise<Response>;
+  now(): number;
 };
 
 /** True for a model id served by DeepSeek (`deepseek-flash`, `deepseek-v4-pro[1m]`…). */
@@ -91,7 +99,28 @@ export function createDeepSeekService(dependencies: DeepSeekDependencies) {
     });
   };
 
+  // The last list DeepSeek gave, for the chat's model menu; dropped when the key changes.
+  let catalog: { models: DeepSeekModel[]; at: number } | null = null;
+
   return {
+    /**
+     * The models for the chat's model menu: none without a key, DeepSeek's list cached for
+     * CATALOG_TTL_MS, or FALLBACK_MODELS while DeepSeek cannot be reached (never an error,
+     * so the Claude models still load).
+     */
+    async listCatalogModels(): Promise<DeepSeekModel[]> {
+      const key = readKey();
+      if (!key) return [];
+      if (catalog && dependencies.now() - catalog.at < CATALOG_TTL_MS) return catalog.models;
+      try {
+        const models = await fetchModels(key);
+        catalog = { models, at: dependencies.now() };
+        return models;
+      } catch {
+        return catalog?.models ?? [...FALLBACK_MODELS];
+      }
+    },
+
     /** Whether a key is set, and its last four characters for «ключ …a1b2». */
     getStatus(): { configured: boolean; keyHint: string | null; fromEnv: boolean } {
       const key = readKey();
@@ -114,11 +143,13 @@ export function createDeepSeekService(dependencies: DeepSeekDependencies) {
       await writeFile(filePath, `${key}\n`, { mode: 0o600 });
       // `mode` applies only to a new file; an existing one keeps its old rights otherwise.
       await chmod(filePath, 0o600);
+      catalog = { models, at: dependencies.now() };
       return { configured: true, keyHint: key.slice(-4), models };
     },
 
     async removeKey(): Promise<void> {
       await rm(dependencies.keyFilePath(), { force: true });
+      catalog = null;
     },
 
     /** The models this key may use, straight from DeepSeek, so new ones appear without a release. */
@@ -183,4 +214,5 @@ export const deepSeekService = createDeepSeekService({
   keyFilePath: () => path.join(getMirageDataDir(), KEY_FILE_NAME),
   readText: (filePath) => readFileSync(filePath, 'utf8'),
   fetchApi: (url, init) => fetch(url, init),
+  now: () => Date.now(),
 });

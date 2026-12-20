@@ -26,6 +26,7 @@ async function withService(
   const dir = await mkdtemp(path.join(os.tmpdir(), 'deepseek-'));
   const keyFile = path.join(dir, 'deepseek.key');
   const calls: Array<{ url: string; auth: string }> = [];
+  const clock = { now: 1_000_000 };
   const service = createDeepSeekService({
     env,
     keyFilePath: () => keyFile,
@@ -34,6 +35,7 @@ async function withService(
       calls.push({ url, auth: (init.headers as Record<string, string>).Authorization });
       return new Response(JSON.stringify(MODELS_BODY), { status });
     },
+    now: () => clock.now,
   });
   try {
     await run(service, keyFile, calls);
@@ -97,4 +99,24 @@ test('DEEPSEEK_API_KEY in the environment wins over the saved file', async () =>
     assert.deepEqual(service.getStatus(), { configured: true, keyHint: 'wxyz', fromEnv: true });
     assert.equal(service.buildClaudeEnv({}, 'deepseek-flash[1m]').ANTHROPIC_AUTH_TOKEN, 'sk-env-0000000000wxyz');
   }, { env: { DEEPSEEK_API_KEY: 'sk-env-0000000000wxyz' } });
+});
+
+test('the chat menu gets no DeepSeek models without a key, the cached list with one, a fallback when DeepSeek is down', async () => {
+  await withService(async (service, _keyFile, calls) => {
+    assert.deepEqual(await service.listCatalogModels(), []);
+    assert.equal(calls.length, 0, 'nothing is asked without a key');
+    await service.saveKey('sk-test-1234567890abcd');
+    const models = await service.listCatalogModels();
+    assert.deepEqual(models.map((model) => model.id), ['deepseek-flash', 'deepseek-v4-pro']);
+    await service.listCatalogModels();
+    assert.equal(calls.length, 1, 'the list the key check fetched is reused');
+  });
+  const down = createDeepSeekService({
+    env: { DEEPSEEK_API_KEY: 'sk-env-0000000000wxyz' },
+    keyFilePath: () => '/nonexistent/deepseek.key',
+    readText: () => { throw new Error('no file'); },
+    fetchApi: async () => { throw new TypeError('fetch failed'); },
+    now: () => 0,
+  });
+  assert.deepEqual((await down.listCatalogModels()).map((model) => model.id), ['deepseek-v4-pro', 'deepseek-flash']);
 });

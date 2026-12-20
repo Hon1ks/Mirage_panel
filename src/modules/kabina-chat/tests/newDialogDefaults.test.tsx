@@ -108,3 +108,20 @@ test('the dialog left behind keeps its model: defaults wait until the chat lets 
   assert.deepEqual(chat.selectModel.mock.calls, [['opus']], 'applied to the new, empty dialog');
   assert.deepEqual(chat.selectEffort.mock.calls, [['high']]);
 });
+
+test('in the DeepSeek mode a new dialog starts on the DeepSeek model; switching back returns to Claude\'s', () => {
+  const onDeepSeek = (provider: 'claude' | 'deepseek') => {
+    const view = settingsView({});
+    (view.settings as { llm?: unknown }).llm = { provider, deepseekModel: 'deepseek-v4-pro' };
+    return view;
+  };
+  publishMirageSettingsView(onDeepSeek('deepseek'));
+  const chat = fakeChat();
+  chat.provider.currentProviderModelOptions.push({ value: 'deepseek-v4-pro', label: 'DeepSeek V4 Pro' });
+  renderHook(() => useNewDialogDefaults({ chat: chat as unknown as Chat, isNewDialog: true, dialogKey: 'p:0' }));
+  assert.deepEqual(chat.selectModel.mock.calls, [['deepseek-v4-pro']]);
+  assert.deepEqual(chat.selectEffort.mock.calls, [], 'DeepSeek has no effort levels');
+
+  act(() => publishMirageSettingsView(onDeepSeek('claude')));
+  assert.deepEqual(chat.selectModel.mock.calls, [['deepseek-v4-pro'], ['sonnet']], 'the still-empty dialog follows the switch');
+});
