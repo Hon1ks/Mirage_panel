@@ -30,6 +30,9 @@ export function useDialogLlmMove(chat: ChatController) {
   const [movingTo, setMovingTo] = useState<string | null>(null);
   // The compaction turn has been seen running, so its end (not the idle moment before it) switches the model.
   const sawTurnRef = useRef(false);
+  // Set at once on «Сжать и перенести»: state lands only on the next render, so a quick second
+  // tap would otherwise start a second /compact (two compactions in a row, 2026-12-20).
+  const movingRef = useRef(false);
 
   // The compaction never started (the command was refused before a turn ran): switch anyway
   // after a while instead of hanging on «Сжимаю…» for good.
@@ -37,6 +40,7 @@ export function useDialogLlmMove(chat: ChatController) {
     if (!movingTo || isProcessing) return undefined;
     const timer = window.setTimeout(() => {
       if (sawTurnRef.current) return;
+      movingRef.current = false;
       setMovingTo(null);
       void selectModel(movingTo);
     }, NO_TURN_FALLBACK_MS);
@@ -51,6 +55,7 @@ export function useDialogLlmMove(chat: ChatController) {
     }
     if (!sawTurnRef.current) return;
     sawTurnRef.current = false;
+    movingRef.current = false;
     const target = movingTo;
     setMovingTo(null);
     void selectModel(target);
@@ -63,7 +68,8 @@ export function useDialogLlmMove(chat: ChatController) {
 
   /** Compacts on the current model, then switches to `model`; refused while a turn runs. */
   const moveTo = useCallback((model: string): boolean => {
-    if (isProcessing || movingTo) return false;
+    if (isProcessing || movingTo || movingRef.current) return false;
+    movingRef.current = true;
     sawTurnRef.current = false;
     setMovingTo(model);
     composer.submitText(COMPACT_FOR_MOVE);

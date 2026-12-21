@@ -72,3 +72,14 @@ test('a compaction that never starts does not hang the move: the model switches 
     vi.useRealTimers();
   }
 });
+
+test('a quick second tap does not start a second compaction', () => {
+  const chat = fakeChat(false);
+  const { result } = renderHook(() => useDialogLlmMove(chat as unknown as Chat));
+  act(() => {
+    // Both taps in one render: the state has not caught up between them.
+    assert.equal(result.current.moveTo('deepseek-v4-pro'), true);
+    assert.equal(result.current.moveTo('deepseek-v4-pro'), false);
+  });
+  assert.equal(chat.composer.submitText.mock.calls.length, 1);
+});

@@ -17,7 +17,7 @@ import KabinaHeader from '@/modules/kabina/shell/KabinaHeader';
 import { KabinaHud } from '@/modules/kabina/shell/KabinaHud';
 import PhoneNav from '@/modules/kabina/shell/PhoneNav';
 import { VoiceButton } from '@/modules/kabina/ui/VoiceButton';
-import { useVoiceHotkey } from '@/shared/hooks/useMirageSettingsView';
+import { useMirageSettingsView, useVoiceHotkey } from '@/shared/hooks/useMirageSettingsView';
 import type { KabinaCrumb, KabinaProjectRef, KabinaVoiceSlot } from '@/shared/types';
 import { hasOpenEscapeLayer } from '@/shared/hooks/useEscapeLayer';
 
@@ -100,6 +100,8 @@ export default function KabinaShell({
     [claimCrumbs, claimHud, headerSlotNode, live],
   );
   const voiceHotkey = useVoiceHotkey();
+  // The voice button names whose LLM new dialogs run on (the header's «CLAUDE / DEEPSEEK»).
+  const voiceAssistant = useMirageSettingsView()?.settings.llm?.provider === 'deepseek' ? 'DeepSeek' : 'Claude';
   // Every Kabina layer is pinned to the visible area (iOS keyboard), see useVisualViewportFrame.
   useVisualViewportFrame();
   // True while the voice hotkey or the voice button is physically held: releasing sends the phrase.
@@ -239,6 +241,7 @@ export default function KabinaShell({
           raised={overlay === 'voice'}
           hotkey={voiceHotkey.hotkey}
           hotkeyLabel={voiceHotkey.label}
+          assistant={voiceAssistant}
         />
       )}
       {showPhoneNav && <PhoneNav current={phoneSection} agentsBadge={live.runningCount} />}

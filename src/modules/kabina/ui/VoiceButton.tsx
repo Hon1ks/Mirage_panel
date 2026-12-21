@@ -6,6 +6,8 @@ import { primeMicrophone } from '@/modules/kabina/utils/micPrimer';
 
 type VoiceButtonProps = {
   onActivate: () => void;
+  /** Who hears it, for the label: «Claude» (default) or «DeepSeek» in the DeepSeek mode. */
+  assistant?: string;
   /** A press held this long is push-to-talk: the phrase is sent on release (onHoldEnd). */
   onHoldStart?: () => void;
   onHoldEnd?: () => void;
@@ -42,6 +44,7 @@ export function VoiceButton({
   raised = false,
   hotkey = 'Alt+Space',
   hotkeyLabel = '⌥ Пробел',
+  assistant = 'Claude',
 }: VoiceButtonProps) {
   const size = isPhone ? 84 : 78;
   const radius = isPhone ? 40 : 37;
@@ -90,7 +93,7 @@ export function VoiceButton({
           data-live={live ? '' : undefined}
           aria-label={live
             ? 'Отправить запись на разбор'
-            : isPhone ? 'Сказать Claude голосом — нажми или удерживай кнопку' : `Сказать Claude голосом — или удерживай ${hotkeyLabel}`}
+            : isPhone ? `Сказать ${assistant} голосом — нажми или удерживай кнопку` : `Сказать ${assistant} голосом — или удерживай ${hotkeyLabel}`}
           aria-keyshortcuts={hotkey}
           aria-pressed={active}
           {...press}

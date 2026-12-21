@@ -139,7 +139,7 @@ type KabinaComposerProps = {
  * sends — the floating button's semantics, through the shell (KabinaVoiceContext). The
  * microphone is requested inside the press, as iOS Safari requires.
  */
-function PhoneComposerMic({ onVoice }: { onVoice: () => void }) {
+function PhoneComposerMic({ onVoice, assistant }: { onVoice: () => void; assistant: string }) {
   const voice = useKabinaVoiceControl();
   const press = usePressOrHold({
     onTap: voice?.press ?? onVoice,
@@ -148,7 +148,7 @@ function PhoneComposerMic({ onVoice }: { onVoice: () => void }) {
     onPressStart: primeMicrophone,
   });
   return (
-    <button type="button" className="kbc-pmic kb-press" aria-label="Сказать Claude голосом — нажми или удерживай кнопку" {...press}>
+    <button type="button" className="kbc-pmic kb-press" aria-label={`Сказать ${assistant} голосом — нажми или удерживай кнопку`} {...press}>
       <MicIcon size={19} strokeWidth={1.8} />
     </button>
   );
@@ -564,7 +564,7 @@ export function KabinaComposer({ chat, isPhone, compact, projectId, onVoice, onP
               <ClipIcon size={18} />
             </button>
             {textarea}
-            <PhoneComposerMic onVoice={onVoice} />
+            <PhoneComposerMic onVoice={onVoice} assistant={assistant} />
             <button
               type="button"
               className="kbc-send kbc-psend"
@@ -909,6 +909,9 @@ export function ModelMenu({ chat, onClose, inline = false, toggleRef, llmMove }:
           </div>
         </div>
       )}
+      {llmMove?.movingTo && !moveCandidate && (
+        <p className="kbc-llm-move-text" role="status">Идёт перенос: диалог сжимается, потом модель сменится сама.</p>
+      )}
       {!moveCandidate && provider.currentProviderModelOptions.map((option) => {
         const description = russianModelDescription(option.description);
         return (
@@ -921,6 +924,8 @@ export function ModelMenu({ chat, onClose, inline = false, toggleRef, llmMove }:
             data-active={option.value === provider.currentProviderModel ? '' : undefined}
             title={option.description}
             onClick={() => {
+              // A move already running (compacting): the model changes by itself once it ends.
+              if (llmMove?.movingTo) return;
               if (llmMove?.crossesLlm(option.value)) {
                 setMoveCandidate({ value: option.value, label: option.label });
                 return;
