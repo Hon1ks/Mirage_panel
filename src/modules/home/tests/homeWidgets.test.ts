@@ -21,6 +21,15 @@ describe('layoutHomeWidgets (DarkSettings 03 on the home screen)', () => {
     expect(layout.aside).toEqual([{ id: 'cal', index: '04' }, { id: 'lim', index: '05' }]);
   });
 
+  it('draws «DeepSeek» in the side column when it is on', () => {
+    const layout = layoutHomeWidgets([
+      { id: 'fav', enabled: true },
+      { id: 'lim', enabled: true },
+      { id: 'deepseek', enabled: true },
+    ], false);
+    expect(layout.aside).toEqual([{ id: 'lim', index: '03' }, { id: 'deepseek', index: '04' }]);
+  });
+
   it('draws «Сервер» in the side column when it is on (review)', () => {
     const layout = layoutHomeWidgets([
       { id: 'fav', enabled: true },

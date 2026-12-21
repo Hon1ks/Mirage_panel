@@ -2893,7 +2893,7 @@ export type MirageSettings = {
     quietHours: { enabled: boolean; from: string; to: string };
   };
   home: {
-    widgets: Array<{ id: 'fav' | 'work' | 'cal' | 'lim' | 'leads' | 'server' | 'deploy'; enabled: boolean }>;
+    widgets: Array<{ id: 'fav' | 'work' | 'cal' | 'lim' | 'leads' | 'server' | 'deploy' | 'deepseek'; enabled: boolean }>;
   };
   appearance: {
     theme: 'cabin' | 'light';

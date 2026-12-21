@@ -9,6 +9,7 @@ import HomeCalendar from '@/modules/home/HomeCalendar';
 import HomeFavorites from '@/modules/home/HomeFavorites';
 import HomeLimits from '@/modules/home/HomeLimits';
 import HomeServer from '@/modules/home/HomeServer';
+import HomeDeepSeek from '@/modules/home/HomeDeepSeek';
 import HomeLog from '@/modules/home/HomeLog';
 import HomeSummary from '@/modules/home/HomeSummary';
 import HomeWaitingCard from '@/modules/home/HomeWaitingCard';
@@ -16,6 +17,7 @@ import { calendarItemsToHomeEvents } from '@/modules/home/utils/homeCalendarEven
 import { greetingName } from '@/modules/home/utils/homeFormatting';
 import { layoutHomeWidgets } from '@/modules/home/utils/homeWidgets';
 import { useServerStatus } from '@/modules/home/hooks/useServerStatus';
+import { useDeepSeekWidget } from '@/modules/home/hooks/useDeepSeekWidget';
 import type { HomeWidgetSlot } from '@/modules/home/utils/homeWidgets';
 import { useHomeWidgets } from '@/modules/home/hooks/useHomeWidgets';
 import { useNow } from '@/modules/home/hooks/useNow';
@@ -179,6 +181,9 @@ export function HomeScreen({
   // The «Сервер» widget is polled only while it is on screen.
   const serverWidgetOn = [...layout.column, ...layout.main, ...layout.aside].some((slot) => slot.id === 'server');
   const serverStatus = useServerStatus(serverWidgetOn);
+  // The «DeepSeek» widget asks for the balance and spend only while it is on screen too.
+  const deepseekWidgetOn = [...layout.column, ...layout.main, ...layout.aside].some((slot) => slot.id === 'deepseek');
+  const deepseekData = useDeepSeekWidget(deepseekWidgetOn);
 
   const renderWidget = (slot: HomeWidgetSlot, isPhone: boolean) => {
     switch (slot.id) {
@@ -204,6 +209,8 @@ export function HomeScreen({
         return <HomeLimits key="lim" index={slot.index} limits={limits} now={now} isPhone={isPhone} onOpenDetails={onOpenLimits} />;
       case 'server':
         return <HomeServer key="server" index={slot.index} status={serverStatus} isPhone={isPhone} />;
+      case 'deepseek':
+        return <HomeDeepSeek key="deepseek" index={slot.index} data={deepseekData} provider={mirageSettings?.settings.llm?.provider ?? 'claude'} isPhone={isPhone} />;
       default:
         return null;
     }

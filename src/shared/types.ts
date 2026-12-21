@@ -2758,7 +2758,7 @@ export type KabinaUploadConflict = {
 //----------------- MIRAGE SETTINGS ------------
 
 /** Id of a home-screen widget the settings screen can switch and reorder (DarkSettings «Главный экран»). */
-export type MirageWidgetId = 'fav' | 'work' | 'cal' | 'lim' | 'leads' | 'server' | 'deploy';
+export type MirageWidgetId = 'fav' | 'work' | 'cal' | 'lim' | 'leads' | 'server' | 'deploy' | 'deepseek';
 
 /**
  * The Kabina settings screen's keys (`GET/PATCH /api/mirage-settings`, mirror of

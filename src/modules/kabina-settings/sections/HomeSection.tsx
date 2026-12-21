@@ -19,6 +19,7 @@ const WIDGETS: Record<MirageWidgetId, { name: string; desc: string; height: numb
   leads: { name: 'Заявки и Директ', desc: 'Новые заявки и расход за сутки', height: 32 },
   server: { name: 'Сервер', desc: 'Нагрузка, диск, службы', height: 28 },
   deploy: { name: 'Кнопки выкладки', desc: 'Выложить на прод в одно нажатие', height: 28 },
+  deepseek: { name: 'DeepSeek', desc: 'Баланс, расход за день и месяц, режим', height: 28 },
 };
 
 const pad2 = (value: number) => String(value).padStart(2, '0');

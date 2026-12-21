@@ -1108,3 +1108,57 @@
 .mh-server-state {
   color: var(--kb-soft);
 }
+
+/* «DeepSeek»: баланс, расход за день и месяц, режим новых диалогов */
+.mh-deepseek {
+  gap: 14px;
+  padding: 18px 18px 16px;
+}
+
+.mh-deepseek[data-phone] {
+  gap: 10px;
+  padding: 12px 14px 14px;
+}
+
+.mh-deepseek-cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mh-deepseek-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.mh-deepseek-name {
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: var(--kb-mute);
+}
+
+.mh-deepseek-value {
+  font-size: 20px;
+  color: var(--kb-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mh-deepseek-note {
+  font-size: 12px;
+  color: var(--kb-dim);
+}
+
+.mh-deepseek-mode {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--kb-soft);
+}
+
+.mh-deepseek[data-phone] .mh-deepseek-value {
+  font-size: 17px;
+}

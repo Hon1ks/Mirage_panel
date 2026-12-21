@@ -23,7 +23,7 @@ const IDLE_TIMEOUT_ENV = 'CLAUDE_SESSION_IDLE_TIMEOUT_MIN';
 // Review: read by getPanelTimeZone on every call, so a change applies at once.
 const TIMEZONE_ENV = 'MIRAGE_TIMEZONE';
 
-const WIDGET_IDS = ['fav', 'work', 'cal', 'lim', 'leads', 'server', 'deploy'] as const;
+const WIDGET_IDS = ['fav', 'work', 'cal', 'lim', 'leads', 'server', 'deploy', 'deepseek'] as const;
 type WidgetId = (typeof WIDGET_IDS)[number];
 const DEFAULT_WIDGETS_ON: ReadonlyArray<WidgetId> = ['fav', 'work', 'cal', 'lim'];
 
