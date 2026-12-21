@@ -333,6 +333,8 @@ export const api = {
     removeKey: () => del('/api/deepseek/key'),
     models: () => get('/api/deepseek/models'),
     balance: () => get('/api/deepseek/balance'),
+    // The HUD of a DeepSeek dialog: the balance and USD spent in the dialog, today and this month.
+    spend: (sessionId: string | null) => get(`/api/deepseek/spend${query({ sessionId })}`),
   },
 
   // Protected endpoints

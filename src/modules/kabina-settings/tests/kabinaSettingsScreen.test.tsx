@@ -217,6 +217,7 @@ describe('KabinaSettingsScreen', () => {
         { id: 'deepseek-flash', contextWindow: 1048576, vision: true },
       ] } });
       if (url === '/api/deepseek/balance') return json({ success: true, data: { balance: { available: true, currency: 'USD', total: '12.5' } } });
+      if (url.startsWith('/api/deepseek/spend')) return json({ success: true, data: { session: null, today: 0.047, month: 1.2, balance: null } });
       return baseFetch(url, init);
     });
     renderAt('deepseek');
@@ -231,8 +232,10 @@ describe('KabinaSettingsScreen', () => {
     expect(screen.queryByPlaceholderText('sk-…')).toBeNull();
     const put = fetchMock.mock.calls.find(([url]) => url === '/api/deepseek/key');
     expect(JSON.parse(String(put?.[1]?.body))).toEqual({ key: 'sk-test-1234567890abcd' });
-    expect(await screen.findByText(/12,50 \$/)).toBeTruthy();
+    expect(await screen.findByText('$12,50')).toBeTruthy();
     expect(screen.getByRole('radio', { name: /deepseek-flash.*ВИДИТ КАРТИНКИ/ })).toBeTruthy();
+    expect(await screen.findByText('сегодня $0,05 · месяц $1,20')).toBeTruthy();
+    expect(await screen.findByText('сегодня $0,05 · месяц $1,20')).toBeTruthy();
 
     fireEvent.click(screen.getByRole('radio', { name: /^DeepSeek/ }));
     await waitFor(() => {

@@ -22,6 +22,8 @@ const AUTO_COMPACT_WINDOW = '786432';
 const REQUEST_TIMEOUT_MS = 15_000;
 // The chat's model menu asks for the catalog on every screen; DeepSeek's list changes rarely.
 const CATALOG_TTL_MS = 10 * 60_000;
+// The chat's HUD asks for the balance every minute or so; DeepSeek is asked at most that often.
+const BALANCE_TTL_MS = 60_000;
 // What the menu shows while DeepSeek cannot be reached (the models of December 2026).
 const FALLBACK_MODELS: ReadonlyArray<DeepSeekModel> = [
   { id: 'deepseek-v4-pro', contextWindow: 1_048_576, vision: false },
@@ -101,6 +103,8 @@ export function createDeepSeekService(dependencies: DeepSeekDependencies) {
 
   // The last list DeepSeek gave, for the chat's model menu; dropped when the key changes.
   let catalog: { models: DeepSeekModel[]; at: number } | null = null;
+  // The last balance DeepSeek gave; dropped when the key changes.
+  let balanceCache: { balance: DeepSeekBalance; at: number } | null = null;
 
   return {
     /**
@@ -144,12 +148,14 @@ export function createDeepSeekService(dependencies: DeepSeekDependencies) {
       // `mode` applies only to a new file; an existing one keeps its old rights otherwise.
       await chmod(filePath, 0o600);
       catalog = { models, at: dependencies.now() };
+      balanceCache = null;
       return { configured: true, keyHint: key.slice(-4), models };
     },
 
     async removeKey(): Promise<void> {
       await rm(dependencies.keyFilePath(), { force: true });
       catalog = null;
+      balanceCache = null;
     },
 
     /** The models this key may use, straight from DeepSeek, so new ones appear without a release. */
@@ -163,12 +169,15 @@ export function createDeepSeekService(dependencies: DeepSeekDependencies) {
     async getBalance(): Promise<DeepSeekBalance> {
       const key = readKey();
       if (!key) return null;
+      if (balanceCache && dependencies.now() - balanceCache.at < BALANCE_TTL_MS) return balanceCache.balance;
       const response = await callApi('/user/balance', key);
       if (!response.ok) return null;
       const body = await response.json().catch(() => ({})) as { is_available?: unknown; balance_infos?: unknown };
       const first = Array.isArray(body.balance_infos) ? body.balance_infos[0] as { currency?: unknown; total_balance?: unknown } | undefined : undefined;
       if (!first || typeof first.currency !== 'string' || typeof first.total_balance !== 'string') return null;
-      return { available: body.is_available === true, currency: first.currency, total: first.total_balance };
+      const balance = { available: body.is_available === true, currency: first.currency, total: first.total_balance };
+      balanceCache = { balance, at: dependencies.now() };
+      return balance;
     },
 
     /**

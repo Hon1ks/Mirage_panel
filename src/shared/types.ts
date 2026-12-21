@@ -2810,6 +2810,12 @@ export type DeepSeekModel = { id: string; contextWindow: number | null; vision: 
 /** `GET /api/deepseek/balance`; null when there is no key or DeepSeek does not say. */
 export type DeepSeekBalance = { available: boolean; currency: string; total: string } | null;
 
+/**
+ * `GET /api/deepseek/spend`: USD spent on DeepSeek, priced from the transcripts' token counts —
+ * in one dialog (null without one), today and this month — and the account balance.
+ */
+export type DeepSeekSpend = { session: number | null; today: number; month: number; balance: DeepSeekBalance };
+
 /** `GET/PATCH /api/mirage-settings` response. */
 export type MirageSettingsView = {
   settings: MirageSettings;

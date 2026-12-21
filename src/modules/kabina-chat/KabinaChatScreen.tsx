@@ -25,6 +25,7 @@ import { useFeedFollowsKeyboard } from '@/modules/kabina-chat/hooks/useFeedFollo
 import { useFeedWindow } from '@/modules/kabina-chat/hooks/useFeedWindow';
 import { useNewDialogDefaults } from '@/modules/kabina-chat/hooks/useNewDialogDefaults';
 import { useDialogLlmMove } from '@/modules/kabina-chat/hooks/useDialogLlmMove';
+import { useDeepSeekSpend } from '@/modules/kabina-chat/hooks/useDeepSeekSpend';
 import { llmNamesOfModel } from '@/shared/utils';
 import { useNewDialogShortcut } from '@/modules/kabina-chat/hooks/useNewDialogShortcut';
 import { useQueueItems } from '@/modules/kabina-chat/hooks/useQueueItems';
@@ -156,6 +157,11 @@ export default function KabinaChatScreen(props: KabinaChatScreenProps) {
   });
   // Claude ↔ DeepSeek in an open dialog: compact first, then switch (the composer and the phone menu).
   const llmMove = useDialogLlmMove(chat);
+  // A DeepSeek dialog's HUD: balance and spend instead of the Claude subscription limits.
+  const deepseekSpend = useDeepSeekSpend(chat.activeSessionId, llmNames.assistant === 'DeepSeek', sessionState.isProcessing);
+  const deepseekHud = useMemo(() => (
+    llmNames.assistant === 'DeepSeek' ? { spend: deepseekSpend, onOpen: () => navigate('/settings/deepseek') } : null
+  ), [deepseekSpend, llmNames.assistant, navigate]);
   const sessionId = chat.activeSessionId;
   // «Классика»: this dialog in the authors' interface, where the file tree works as in CloudCLI.
   const classicPath = sessionId ? `/classic/session/${encodeURIComponent(sessionId)}` : '/classic';
@@ -718,6 +724,7 @@ export default function KabinaChatScreen(props: KabinaChatScreenProps) {
             artifactsCount={artifacts.length}
             isArtifactOpen={Boolean(openArtifactId && openArtifact)}
             onToggleArtifacts={toggleArtifactsPanel}
+            deepseek={deepseekHud}
           />
         </div>
 
@@ -998,6 +1005,7 @@ export default function KabinaChatScreen(props: KabinaChatScreenProps) {
         }}
         artifactsCount={artifacts.length}
         isArtifactOpen={isSplit}
+        deepseek={deepseekHud}
         onToggleArtifacts={() => {
           setActiveTab('chat');
           toggleArtifactsPanel();

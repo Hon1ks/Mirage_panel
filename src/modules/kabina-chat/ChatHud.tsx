@@ -6,6 +6,8 @@ import { HudMeter, HudPopover, KabinaHud } from '@/modules/kabina';
 import { ChevronUp, Equalizer, SideIcon } from '@/modules/kabina-chat/ChatIcons';
 import type { TurnView } from '@/modules/kabina-chat/ChatStatusLine';
 import { plural } from '@/modules/kabina-chat/utils/chatFormat';
+import type { DeepSeekSpend } from '@/shared/types';
+import { formatMoney } from '@/shared/utils';
 
 type ChatHudProps = {
   isPhone: boolean;
@@ -32,6 +34,11 @@ type ChatHudProps = {
   artifactsCount: number;
   isArtifactOpen: boolean;
   onToggleArtifacts: () => void;
+  /**
+   * A DeepSeek dialog: its balance and spend take the place of the Claude subscription limits
+   * (null spend — still loading); `onOpen` leads to Настройки → DeepSeek. Null for Claude.
+   */
+  deepseek?: { spend: DeepSeekSpend | null; onOpen: () => void } | null;
 };
 
 /**
@@ -44,11 +51,54 @@ export default function ChatHud(props: ChatHudProps) {
   const {
     isPhone, projectName, title, dialogsCount, dialogs, isDialogsOpen, onToggleDialogs, onCloseDialogs, turn, agentsCount, agentsNames,
     onTurnClick, contextPercent, contextTokens, isContextOpen, onToggleContext, artifactsCount, isArtifactOpen, onToggleArtifacts,
+    deepseek,
   } = props;
   const leftRef = useRef<HTMLDivElement>(null);
   const ledClass = turn.tone === 'wait' ? 'kb-led-wait' : turn.tone === 'run' ? 'kb-led-run' : 'kb-led-idle';
   const statusWords = turn.tone === 'wait' ? 'ждёт твоего решения ↑' : turn.statusText.replace(/^·\s*/, '');
   const agentsWord = `${agentsCount} ${plural(agentsCount, 'субагент', 'субагента', 'субагентов')}`;
+
+  const spend = deepseek?.spend ?? null;
+  const balanceText = spend?.balance ? formatMoney(Number(spend.balance.total), spend.balance.currency) : '—';
+  const dialogText = spend?.session != null ? formatMoney(spend.session, 'USD') : '—';
+  const todayText = spend ? formatMoney(spend.today, 'USD') : '—';
+  // DeepSeek: balance and spend instead of «5Ч / НЕД»; the phone row keeps two of them.
+  const deepseekMeters = deepseek && (
+    <div className="kb-hud-limits">
+      <HudMeter
+        label="БАЛ"
+        value={balanceText}
+        percent={null}
+        icon={false}
+        ariaLabel={`Баланс DeepSeek: ${balanceText} — открыть настройки DeepSeek`}
+        isPhone={isPhone}
+        hasPopup={false}
+        onClick={deepseek.onOpen}
+      />
+      <HudMeter
+        label="ДИАЛ"
+        value={dialogText}
+        percent={null}
+        icon={false}
+        ariaLabel={`Этот диалог стоил ${dialogText}, сегодня ${todayText}, за месяц ${spend ? formatMoney(spend.month, 'USD') : '—'} — оценка по токенам`}
+        isPhone={isPhone}
+        hasPopup={false}
+        onClick={deepseek.onOpen}
+      />
+      {!isPhone && (
+        <HudMeter
+          label="ДЕНЬ"
+          value={todayText}
+          percent={null}
+          icon={false}
+          ariaLabel={`Сегодня на DeepSeek: ${todayText}, за месяц ${spend ? formatMoney(spend.month, 'USD') : '—'}`}
+          isPhone={false}
+          hasPopup={false}
+          onClick={deepseek.onOpen}
+        />
+      )}
+    </div>
+  );
 
   const extra = (
     <>
@@ -86,6 +136,7 @@ export default function ChatHud(props: ChatHudProps) {
       <KabinaHud
         isPhone
         extra={extra}
+        limitsReplacement={deepseekMeters || undefined}
         center={(
           <button
             type="button"
@@ -170,6 +221,7 @@ export default function ChatHud(props: ChatHudProps) {
         </div>
       )}
       extra={extra}
+      limitsReplacement={deepseekMeters || undefined}
     />
   );
 }

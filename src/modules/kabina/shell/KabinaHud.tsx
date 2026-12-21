@@ -339,6 +339,11 @@ type KabinaHudProps = {
   center?: ReactNode;
   /** Instruments after the limits (the chat — КТКСТ and АРТ). */
   extra?: ReactNode;
+  /**
+   * Drawn in place of the subscription limits (a DeepSeek dialog — its balance and spend,
+   * which the Claude limits say nothing about).
+   */
+  limitsReplacement?: ReactNode;
   /** Phone page screens: the HUD sticks to the top while the page scrolls. */
   sticky?: boolean;
 };
@@ -351,7 +356,7 @@ type KabinaHudProps = {
  * (`MIRAGE_SUBSCRIPTION_LIMITS`), then the strip simply has no limit cells; each
  * instrument opens its panel.
  */
-export function KabinaHud({ isPhone, left, center, extra, sticky = false }: KabinaHudProps) {
+export function KabinaHud({ isPhone, left, center, extra, limitsReplacement, sticky = false }: KabinaHudProps) {
   const limits = useSubscriptionLimits();
   const limitsEnabled = isSubscriptionLimitsEnabled(limits);
   const live = useKabinaLiveSummary();
@@ -477,7 +482,7 @@ export function KabinaHud({ isPhone, left, center, extra, sticky = false }: Kabi
       {!isPhone && !left && <div className="kb-hud-left" data-empty="" />}
       {summary}
       <div className="kb-hud-right">
-        {limitsEnabled && meters}
+        {limitsReplacement ?? (limitsEnabled && meters)}
         {extra}
         {!isPhone && <NotificationBell isPhone={false} placement="hud" />}
       </div>

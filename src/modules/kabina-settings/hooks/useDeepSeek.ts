@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { api, readApiJson } from '@/shared/api';
-import type { DeepSeekBalance, DeepSeekModel, DeepSeekStatus } from '@/shared/types';
+import type { DeepSeekBalance, DeepSeekModel, DeepSeekSpend, DeepSeekStatus } from '@/shared/types';
 
 /**
  * The DeepSeek block of the settings screen: whether a key is saved, the models it may
@@ -15,6 +15,8 @@ export function useDeepSeek() {
   const [models, setModels] = useState<DeepSeekModel[]>([]);
   // The account balance shown beside the key; null when unknown.
   const [balance, setBalance] = useState<DeepSeekBalance>(null);
+  // Today's and this month's spend (priced from the transcripts), for the «Расход» row.
+  const [spend, setSpend] = useState<DeepSeekSpend | null>(null);
   // A key check or removal in flight, for the button label.
   const [isBusy, setIsBusy] = useState(false);
   // Why the last key action failed (DeepSeek refused it, no connection…), shown under the field.
@@ -33,6 +35,12 @@ export function useDeepSeek() {
       setBalance(data.balance);
     } catch {
       setBalance(null);
+    }
+    try {
+      const { data } = await readApiJson<{ data: DeepSeekSpend }>(await api.deepseek.spend(null));
+      setSpend(data);
+    } catch {
+      setSpend(null);
     }
   }, []);
 
@@ -85,5 +93,5 @@ export function useDeepSeek() {
     }
   }, []);
 
-  return { status, models, balance, isBusy, error, saveKey, removeKey };
+  return { status, models, balance, spend, isBusy, error, saveKey, removeKey };
 }

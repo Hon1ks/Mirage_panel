@@ -1,6 +1,7 @@
 import express from 'express';
 import type { Request, Response } from 'express';
 
+import { deepSeekSpendService } from '@/modules/deepseek/services/deepseek-spend.service.js';
 import { deepSeekService } from '@/modules/deepseek/services/deepseek.service.js';
 import { AppError, asyncHandler, createApiSuccessResponse } from '@/shared/utils.js';
 
@@ -31,6 +32,16 @@ router.get('/models', asyncHandler(async (_req: Request, res: Response) => {
 
 router.get('/balance', asyncHandler(async (_req: Request, res: Response) => {
   res.json(createApiSuccessResponse({ balance: await deepSeekService.getBalance() }));
+}));
+
+// The HUD of a DeepSeek dialog: the balance, and USD spent in the dialog, today and this month.
+router.get('/spend', asyncHandler(async (req: Request, res: Response) => {
+  const sessionId = typeof req.query.sessionId === 'string' && req.query.sessionId.trim() ? req.query.sessionId.trim() : null;
+  const [spend, balance] = await Promise.all([
+    deepSeekSpendService.getSpend(sessionId),
+    deepSeekService.getBalance().catch(() => null),
+  ]);
+  res.json(createApiSuccessResponse({ ...spend, balance }));
 }));
 
 export default router;

@@ -428,3 +428,15 @@ export function llmNamesOfModel(model: string | null | undefined): { assistant: 
     ? { assistant: 'DeepSeek', vendor: 'DeepSeek' }
     : { assistant: 'Claude', vendor: 'Anthropic' };
 }
+
+/**
+ * Money in the panel's words: «110,00 ¥», «$0,05», «2,40 $» — `currency` CNY or USD (other
+ * codes are written as they are). Below a cent a USD amount reads «<$0,01», so a cheap
+ * dialog does not look free. Used by the kabina-settings DeepSeek section and the kabina-chat HUD.
+ */
+export function formatMoney(amount: number, currency: string): string {
+  if (currency === 'USD' && amount > 0 && amount < 0.01) return '<$0,01';
+  const number = amount.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (currency === 'USD') return `$${number}`;
+  return `${number} ${currency === 'CNY' ? '¥' : currency}`;
+}

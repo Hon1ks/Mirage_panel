@@ -4,6 +4,7 @@ import type { FormEvent } from 'react';
 import { useDeepSeek } from '@/modules/kabina-settings/hooks/useDeepSeek';
 import { RadioCards, SettingRow, SettingsBlock, SettingsTag } from '@/modules/kabina-settings/SettingsParts';
 import type { MirageSettings, MirageSettingsPatch } from '@/shared/types';
+import { formatMoney } from '@/shared/utils';
 
 type DeepSeekSectionProps = {
   settings: MirageSettings['llm'];
@@ -15,13 +16,6 @@ const MODEL_NOTES: Record<string, string> = {
   'deepseek-v4-pro': 'Сильнее в коде и рассуждениях.',
   'deepseek-flash': 'Быстрая и дешёвая.',
 };
-
-/** «110.00 CNY» → «110,00 ¥». */
-function formatBalance(total: string, currency: string): string {
-  const amount = Number(total);
-  const sign = currency === 'CNY' ? '¥' : currency === 'USD' ? '$' : currency;
-  return Number.isFinite(amount) ? `${amount.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${sign}` : `${total} ${sign}`;
-}
 
 /**
  * Settings «DeepSeek»: the API key (checked by DeepSeek before it is saved), whose LLM new
@@ -77,7 +71,12 @@ export default function DeepSeekSection({ settings, update }: DeepSeekSectionPro
             </SettingRow>
             <SettingRow title="Баланс" desc="Со счёта DeepSeek; пополняется на platform.deepseek.com.">
               <span className="kb-m" style={{ fontSize: 14 }}>
-                {deepseek.balance ? formatBalance(deepseek.balance.total, deepseek.balance.currency) : '—'}
+                {deepseek.balance ? formatMoney(Number(deepseek.balance.total), deepseek.balance.currency) : '—'}
+              </span>
+            </SettingRow>
+            <SettingRow title="Расход" desc="Оценка по токенам из диалогов, по ценам DeepSeek; точная сумма — в личном кабинете.">
+              <span className="kb-m" style={{ fontSize: 14 }}>
+                {deepseek.spend ? `сегодня ${formatMoney(deepseek.spend.today, 'USD')} · месяц ${formatMoney(deepseek.spend.month, 'USD')}` : '—'}
               </span>
             </SettingRow>
           </div>
