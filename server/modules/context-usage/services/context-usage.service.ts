@@ -136,6 +136,8 @@ export function contextWindowFor(
   if (reported && reported > 0 && used <= reported) return { maxTokens: reported, known: true };
   const id = (model ?? '').toLowerCase();
   if (/\[1m\]|-1m\b/.test(id)) return { maxTokens: 1_000_000, known: true };
+  // Mirage: DeepSeek's models (deepseek-flash, deepseek-v4-pro) serve 1M (1,048,576), stored without `[1m]`.
+  if (/^deepseek-/.test(id)) return { maxTokens: 1_048_576, known: true };
   // Haiku 3.x / 4.x serve 200k; newer ones state their window in the SDK report (5.5 says 1M).
   if (/haiku-[34]\b|3-(5-)?haiku/.test(id) && used <= 200_000) return { maxTokens: 200_000, known: true };
   if (/claude|opus|sonnet|haiku|fable/.test(id)) {

@@ -184,6 +184,9 @@ test('contextWindowFor: reported, [1m], Haiku, other Claude models, unknown', ()
   assert.deepEqual(contextWindowFor('claude-opus-4-7', 50_000, 160_000, 1_000_000), { maxTokens: 1_000_000, known: true });
   assert.deepEqual(contextWindowFor('claude-sonnet-4-6[1m]', 50_000, 160_000, null), { maxTokens: 1_000_000, known: true });
   assert.deepEqual(contextWindowFor('claude-haiku-4-5', 60_900, 160_000, null), { maxTokens: 200_000, known: true });
+  // DeepSeek models are stored without `[1m]` but serve 1M.
+  assert.deepEqual(contextWindowFor('deepseek-flash', 210_000, 160_000, null), { maxTokens: 1_048_576, known: true });
+  assert.deepEqual(contextWindowFor('deepseek-v4-pro', 40_000, 160_000, null), { maxTokens: 1_048_576, known: true });
   // A newer Haiku states its own window: without a report it is a guess, the report wins.
   assert.deepEqual(contextWindowFor('claude-haiku-5-5', 60_900, 160_000, null), { maxTokens: 200_000, known: false });
   assert.deepEqual(contextWindowFor('claude-haiku-5-5', 60_900, 160_000, 1_000_000), { maxTokens: 1_000_000, known: true });
