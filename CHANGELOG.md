@@ -3,6 +3,18 @@
 All notable changes to CloudCLI UI will be documented in this file.
 The 0.x entries on top are this copy of Mirage Cloud Panel (github.com/Hon1ks/Mirage_panel).
 
+## [0.3.0](https://github.com/Hon1ks/Mirage_panel/releases/tag/v0.3.0) — Mirage (Hon1ks) (2026-12-24)
+
+#### Новое
+- DeepSeek через Claude Code: тот же харнес (инструменты, MCP, навыки), модель — от DeepSeek по API. Ключ — в Настройки → DeepSeek (проверяется у DeepSeek и хранится на сервере, в браузер не возвращается).
+- Переключатель «● CLAUDE / ● DEEPSEEK» в шапке: на чём начинаются новые диалоги; в режиме DeepSeek Кабина синяя.
+- Модели DeepSeek в выборе модели чата («видит картинки» / «без картинок»); перенос открытого диалога между Claude и DeepSeek через /compact.
+- Баланс и расход DeepSeek: в шапке DeepSeek-диалога (БАЛ / ДИАЛ / ДЕНЬ), в настройках и виджетом на главном экране. Расход — оценка по токенам из диалогов по ценам DeepSeek.
+- Файлы: прогресс загрузки на плашке внизу («45 % · 12 МБ из 27 МБ»), отмена.
+
+#### Исправления
+- Окно контекста моделей DeepSeek — 1M (индикатор считал от 160k).
+
 ## [0.2.1](https://github.com/Hon1ks/Mirage_panel/releases/tag/v0.2.1) — Mirage (Hon1ks) (2026-12-04)
 
 #### Исправления
