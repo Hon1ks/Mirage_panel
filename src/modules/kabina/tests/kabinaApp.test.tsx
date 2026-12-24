@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { useEffect } from 'react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
-import { afterEach, beforeEach, test, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, test, vi } from 'vitest';
 
 import { publishMirageSettingsView } from '@/shared/hooks/useMirageSettingsView';
 import type { KabinaProjectRef, MirageSettingsView } from '@/shared/types';
@@ -72,6 +72,12 @@ async function renderAt(path: string, isPhone = false) {
   });
   return utils;
 }
+
+// The whole Kabina loads on the first import: done here, it does not eat the first test's 5 s
+// (a busy server took longer and failed it, with the tests after it).
+beforeAll(async () => {
+  await import('@/modules/kabina');
+}, 30_000);
 
 beforeEach(() => {
   socket.connectionStatus = 'connected';
