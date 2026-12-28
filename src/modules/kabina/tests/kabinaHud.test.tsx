@@ -78,7 +78,7 @@ test('an instrument opens the limits panel with resets and the week pace; Esc cl
   assert.match(panel.textContent ?? '', /Сессия · 5 часов/, 'the 5-hour row (review)');
   assert.equal(week.getAttribute('aria-expanded'), 'true');
   fireEvent.keyDown(document, { key: 'Escape' });
-  await waitFor(() => assert.equal(screen.queryByRole('dialog', { name: 'Лимиты подписки' }), null));
+  await waitFor(() => assert.equal(screen.queryByRole('dialog', { name: 'Лимиты подписки' }) === null, true));
 });
 
 test('«Подробнее» of the limits anywhere (`?limits`) opens this panel and drops the flag', async () => {
@@ -94,8 +94,11 @@ test('the phone HUD is a row without the bell (it stays in the header)', async (
   const hud = screen.getByRole('navigation', { name: 'Приборная строка' });
   assert.ok(hud.hasAttribute('data-phone'));
   await within(hud).findByRole('button', { name: /^Неделя/ });
-  assert.equal(within(hud).queryByRole('button', { name: /Сессия|сессии/ }), null);
-  assert.equal(within(hud).queryByRole('button', { name: /Уведомления/ }), null);
+  // The 5-hour window is on the phone row too, as on the computer (the plan has one here).
+  assert.ok(within(hud).getByRole('button', { name: /^Сессия 5 часов/ }));
+  // Compared as booleans: a failing assert.equal on a DOM node prints the whole jsdom tree,
+  // which grew to gigabytes and hung the run instead of reporting.
+  assert.equal(within(hud).queryByRole('button', { name: /Уведомления/ }) === null, true, 'the bell stays in the header');
   assert.match(hud.textContent ?? '', /тихо/);
 });
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, test, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, test, vi } from 'vitest';
 
 import type { CalendarItem, HomeOverview, Project, SubscriptionLimits } from '@/shared/types';
 
@@ -124,8 +124,17 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  // Each test's home screen is taken down: left in the document they piled up (three by the
+  // third test, with their polls running), queries found several of everything and the
+  // failure reports printed the whole pile until the run was killed for memory.
+  cleanup();
   vi.clearAllMocks();
 });
+
+// The home screen loads on the first import: done here, it does not eat the first test's 5 s.
+beforeAll(async () => {
+  await import('@/modules/home');
+}, 30_000);
 
 async function renderHome(isMobile = false) {
   const { HomeScreen } = await import('@/modules/home');
@@ -184,12 +193,13 @@ test('"Ответить" opens the waiting session and a favourite opens its las
   assert.deepEqual(handlers.onOpenSession.mock.calls.at(-1), ['run-1', 'p-map']);
 });
 
-test('limits show the week gauge (no 5-hour one), hide credits without a source and link to details', async () => {
+test('limits show the 5-hour and week gauges, hide credits without a source and link to details', async () => {
   await renderHome();
   assert.ok(screen.getByRole('heading', { name: 'ЛИМИТЫ · MAX 20×' }));
-  assert.equal(screen.queryByRole('img', { name: /^Сессия/ }), null, 'the plan has no 5-hour window');
+  // The fixture's plan has a 5-hour window (session 6 %): its gauge comes first, as on Pro.
+  assert.ok(screen.getByRole('img', { name: /^Сессия/ }));
   assert.ok(screen.getByRole('img', { name: /^Неделя: 42%/ }));
-  assert.equal(screen.queryByRole('img', { name: /^Кредиты/ }), null);
+  assert.equal(screen.queryByRole('img', { name: /^Кредиты/ }) === null, true);
   fireEvent.click(screen.getByRole('button', { name: 'Подробнее →' }));
   assert.equal(handlers.onOpenLimits.mock.calls.length, 1);
 });
@@ -213,7 +223,7 @@ test('widgets follow the settings: order and switches of «Главный экр
     await renderHome();
     const titles = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent);
     assert.deepEqual(titles, ['В РАБОТЕ', 'БОРТОВОЙ ЖУРНАЛ', 'ЛИМИТЫ · MAX 20×']);
-    assert.equal(screen.queryByRole('button', { name: 'Добавить событие' }), null);
+    assert.equal(screen.queryByRole('button', { name: 'Добавить событие' }) === null, true);
   } finally {
     widgetSettings.current = null;
   }
@@ -243,7 +253,7 @@ test('phone: the waiting card allows the prompt once over the chat socket', asyn
   fireEvent.click(screen.getByRole('button', { name: 'Разрешить Bash один раз' }));
   assert.deepEqual(sendMessage.mock.calls[0], [{ type: 'chat.permission-response', requestId: 'req-1', allow: true }]);
   assert.ok(screen.getByText('Сайт клиента · разрешено один раз'));
-  assert.equal(screen.queryByRole('heading', { name: 'ЖДЁТ ТЕБЯ' }), null);
+  assert.equal(screen.queryByRole('heading', { name: 'ЖДЁТ ТЕБЯ' }) === null, true);
 });
 
 test('the calendar block shows calendar calls and opens them in the calendar', async () => {
