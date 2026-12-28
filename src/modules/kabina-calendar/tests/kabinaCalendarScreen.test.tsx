@@ -10,6 +10,17 @@ const test = (name: string, run: () => Promise<void>) => baseTest(name, run, 20_
 import { addDays, fromWall, startOfDay, toWall } from '@/modules/kabina-calendar/utils/calendarModel';
 import type { CalendarItem, CalendarParseResult, CalendarSyncStatus } from '@/shared/types';
 
+// The clock stands on a Wednesday: the events below sit on «tomorrow», which on a Sunday is
+// next week and off the week grid — the tests failed every Sunday (2026-12-20). Only `Date`
+// is faked, so the screen's timers keep running.
+const NOW = new Date('2026-12-16T07:00:00Z');
+const fakeClock = () => {
+  // A clock already faked is taken down first: useFakeTimers over it keeps the old one.
+  vi.useRealTimers();
+  vi.useFakeTimers({ toFake: ['Date'], now: NOW, shouldAdvanceTime: true });
+};
+fakeClock();
+
 const today = startOfDay(toWall(Date.now()));
 /** A real instant for a wall time `days` from today in Yekaterinburg. */
 const at = (days: number, hour: number, minute = 0) => {
@@ -122,6 +133,8 @@ async function renderCalendar(isPhone = false, entry = `/calendar?date=${today.g
 }
 
 beforeEach(() => {
+  // A test that switched to full fake timers and back left the real clock: set it again.
+  fakeClock();
   currentCall = CALL;
   probe.location = '';
 });
@@ -129,6 +142,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.clearAllMocks();
+  vi.useRealTimers();
 });
 
 test('week grid: events by type, the Google badge, the nearest event selected with contact links', async () => {
@@ -300,7 +314,11 @@ test('agent tasks open their dialog, server schedules show the journal', async (
 });
 
 test('quick add: the phrase is read, shown as РАСПОЗНАНО and drafted in the grid; Enter saves it', async () => {
-  vi.useFakeTimers({ shouldAdvanceTime: true });
+  // Full fake timers from the same Wednesday, not from the real date: the Date-only clock is
+  // taken down first, a second useFakeTimers over it does not swap the timers in.
+  const wednesday = Date.now();
+  vi.useRealTimers();
+  vi.useFakeTimers({ shouldAdvanceTime: true, now: wednesday });
   try {
     await renderCalendar();
     const input = screen.getByLabelText('Быстро добавить событие обычной фразой');
@@ -365,7 +383,11 @@ test('quick add: a guessed type is marked and can be switched before saving', as
     draft: { ...PARSED.draft!, type: 'meeting', title: 'Обсудить сайт', contact: null },
     recognized: { ...PARSED.recognized, type: false, contact: false },
   }));
-  vi.useFakeTimers({ shouldAdvanceTime: true });
+  // Full fake timers from the same Wednesday, not from the real date: the Date-only clock is
+  // taken down first, a second useFakeTimers over it does not swap the timers in.
+  const wednesday = Date.now();
+  vi.useRealTimers();
+  vi.useFakeTimers({ shouldAdvanceTime: true, now: wednesday });
   try {
     await renderCalendar();
     fireEvent.change(screen.getByLabelText('Быстро добавить событие обычной фразой'), { target: { value: 'завтра в 9 обсудить сайт' } });
