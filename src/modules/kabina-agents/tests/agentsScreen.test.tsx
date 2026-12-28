@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, beforeEach, test, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, test, vi } from 'vitest';
 
 import { plainSession, snapshot, workflowSession } from '@/modules/kabina-agents/tests/agentsFixtures';
 import type { LiveAgentsSnapshot, ServerEvent } from '@/shared/types';
@@ -46,6 +46,12 @@ function emit(event: ServerEvent) {
     for (const listener of [...listeners]) listener(event);
   });
 }
+
+// The whole screen loads on the first import: done here, it does not eat the first test's 5 s
+// (on a busy server it ran past it and failed the first test, and the ones after it).
+beforeAll(async () => {
+  await import('@/modules/kabina-agents');
+}, 30_000);
 
 beforeEach(() => {
   Element.prototype.scrollIntoView = vi.fn();

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, test, vi } from 'vitest';
+import { afterEach, beforeAll, test, vi } from 'vitest';
 
 const feed = vi.hoisted(() => ({ refresh: vi.fn(async () => undefined) }));
 
@@ -36,6 +36,12 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
 });
+
+// The whole screen loads on the first import: done here, it does not eat the first test's 5 s
+// (on a busy server it ran past it and failed the first test, and the ones after it).
+beforeAll(async () => {
+  await import('@/modules/home');
+}, 30_000);
 
 test('a failed first read shows «Сводка не загрузилась» with «Повторить», not an endless skeleton', async () => {
   const { HomeScreen } = await import('@/modules/home');
