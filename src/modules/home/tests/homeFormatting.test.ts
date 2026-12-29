@@ -142,9 +142,17 @@ test('greetingName: the settings name first, then a Russian login, never a Latin
 });
 
 test('formatEventWhen: today, tomorrow, this week, later — short for the board cell', () => {
-  const now = new Date('2026-10-26T09:00:00Z');
-  assert.equal(formatEventWhen(new Date('2026-10-26T10:00:00Z'), now), `в ${formatClock(new Date('2026-10-26T10:00:00Z'))}`);
-  assert.match(formatEventWhen(new Date('2026-10-27T06:00:00Z'), now), /^завтра \d\d:\d\d$/);
-  assert.match(formatEventWhen(new Date('2026-10-30T06:00:00Z'), now), /^(пн|вт|ср|чт|пт|сб|вс) \d\d:\d\d$/);
-  assert.match(formatEventWhen(new Date('2026-11-09T06:00:00Z'), now), /^\d\d\.11 \d\d:\d\d$/);
+  // These instants are UTC, so the day they fall on needs a known panel zone: in the process
+  // zone, 06:00 UTC on the 27th was «tomorrow» in Europe but still the 26th in Los Angeles.
+  const previous = getPanelTimeZone();
+  setPanelTimeZone('Europe/Berlin');
+  try {
+    const now = new Date('2026-10-26T09:00:00Z');
+    assert.equal(formatEventWhen(new Date('2026-10-26T10:00:00Z'), now), 'в 11:00');
+    assert.equal(formatEventWhen(new Date('2026-10-27T06:00:00Z'), now), 'завтра 07:00');
+    assert.equal(formatEventWhen(new Date('2026-10-30T06:00:00Z'), now), 'пт 07:00');
+    assert.equal(formatEventWhen(new Date('2026-11-09T06:00:00Z'), now), '09.11 07:00');
+  } finally {
+    setPanelTimeZone(previous);
+  }
 });

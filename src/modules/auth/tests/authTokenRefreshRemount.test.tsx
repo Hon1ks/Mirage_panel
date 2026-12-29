@@ -141,6 +141,10 @@ test('tokens refreshed while the workspace is open do not remount it', async () 
   renderApp();
   await screen.findByText('workspace');
   assert.equal(workspaceMounts, 1);
+  // The aged token is past half its life, so the session schedules one refresh at once
+  // (setTimeout 0). It belongs to the bootstrap: counted before it fired, it read as a request
+  // made by the rotations below and failed the test about one run in three.
+  await waitFor(() => assert.ok(requestedPaths.includes('/api/auth/refresh')));
   const bootstrapRequests = requestedPaths.length;
 
   // In-flight requests that still carried the aged token each come back with
