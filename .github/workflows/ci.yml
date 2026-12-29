@@ -15,6 +15,11 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci --include=dev --no-audit --no-fund
+        env:
+          # @vscode/ripgrep downloads its binary from GitHub releases on install; anonymous
+          # requests from shared runners hit the rate limit (403 on 2026-12-29). With the job's
+          # token the download is authenticated.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - run: npx tsc --noEmit -p tsconfig.json
       - run: npx tsc --noEmit -p server/tsconfig.json
       - run: NODE_ENV=test npx vitest run src
