@@ -17,6 +17,18 @@ vi.mock('@/shared/context/WebSocketContext', () => ({
   useWebSocket: () => ({ subscribe: () => () => undefined, sendMessage }),
 }));
 
+// The clock stands at 10:00 UTC on a fixed day: the call below is «in an hour», and the summary
+// counts down only to today's events — run in the last hour of the day (CI at 23:48 UTC,
+// 2026-12-28) the call fell on tomorrow and the countdown test failed. 10–11 UTC is the same
+// day in every zone from UTC−12 to UTC+14. Only Date is faked, so the screen's timers keep running.
+const FIXED_NOW = new Date('2026-12-16T10:00:00Z');
+const fakeClock = () => {
+  // A clock already faked is taken down first: useFakeTimers over it keeps the old one.
+  vi.useRealTimers();
+  vi.useFakeTimers({ toFake: ['Date'], now: FIXED_NOW, shouldAdvanceTime: true });
+};
+fakeClock();
+
 const NOW = Date.now();
 
 const OVERVIEW: HomeOverview = {
@@ -109,6 +121,7 @@ const PROJECTS: Project[] = [{ projectId: 'p-map', displayName: 'Карта уч
 let handlers: Record<string, ReturnType<typeof vi.fn>>;
 
 beforeEach(() => {
+  fakeClock();
   handlers = {
     onOpenSession: vi.fn(),
     onOpenProject: vi.fn(),
@@ -129,6 +142,7 @@ afterEach(() => {
   // failure reports printed the whole pile until the run was killed for memory.
   cleanup();
   vi.clearAllMocks();
+  vi.useRealTimers();
 });
 
 // The home screen loads on the first import: done here, it does not eat the first test's 5 s.
